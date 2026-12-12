@@ -1,0 +1,184 @@
+{% extends "base.html" %}
+{% from "_product_card.html" import render_product_card %}
+
+{% block title %}Shop All Smartphones - {{ site.store_name }}{% endblock %}
+
+{% block content %}
+<!-- Shop Header -->
+<section class="py-10 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-7xl mx-auto">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+            <div>
+                <h1 class="text-3xl sm:text-4xl font-bold gradient-text mb-2">
+                    {% if current_brand %}{{ current_brand }} Collection{% else %}Shop All Smartphones{% endif %}
+                </h1>
+                <p class="text-gray-400">Browse {{ products.total }} models across all mobile brands</p>
+            </div>
+            {% if current_brand or current_condition or current_min_price is not none or current_search or current_storage %}
+            <a href="/shop" class="px-4 py-2 rounded-full glass text-sm text-gray-300 hover:text-white hover:bg-white/10 transition-colors self-start">
+                ✕ Clear All Filters
+            </a>
+            {% endif %}
+        </div>
+
+        <!-- Brand Filter Pills -->
+        <div class="flex flex-wrap gap-2 mb-6">
+            <a href="/shop" class="px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-all {% if not current_brand %}btn-primary text-white{% else %}glass text-gray-300 hover:text-white hover:bg-white/10{% endif %}">
+                All Brands
+            </a>
+            {% for b in brand_objects %}
+            <a href="/shop?brand={{ b.name | urlencode }}"
+               class="px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-all inline-flex items-center gap-1.5 {% if current_brand == b.name %}btn-primary text-white{% else %}glass text-gray-300 hover:text-white hover:bg-white/10{% endif %}">
+                <span>{{ b.emoji }}</span>
+                <span>{{ b.display_name }}</span>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Filters and Search -->
+<section class="px-4 sm:px-6 lg:px-8 mb-8">
+    <div class="max-w-7xl mx-auto">
+        <div class="glass rounded-2xl p-5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-6 gap-3">
+                <div class="sm:col-span-2">
+                    <input type="text" id="search-input" placeholder="Search iPhone 15, Samsung S24, Vivo..."
+                           class="w-full px-4 py-3 rounded-xl text-sm" value="{{ current_search or '' }}">
+                </div>
+
+                <div>
+                    <select id="brand-filter" class="w-full px-3 py-3 rounded-xl text-sm">
+                        <option value="">All Brands</option>
+                        {% for brand in brands %}
+                        <option value="{{ brand }}" {% if current_brand == brand %}selected{% endif %}>{{ brand }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div>
+                    <select id="condition-filter" class="w-full px-3 py-3 rounded-xl text-sm">
+                        <option value="">All Conditions</option>
+                        <option value="New" {% if current_condition == 'New' %}selected{% endif %}>Brand New</option>
+                        <option value="Used" {% if current_condition == 'Used' %}selected{% endif %}>Pre-Owned / Used</option>
+                        <option value="Refurbished" {% if current_condition == 'Refurbished' %}selected{% endif %}>Refurbished</option>
+                    </select>
+                </div>
+
+                <div>
+                    <select id="price-filter" class="w-full px-3 py-3 rounded-xl text-sm">
+                        <option value="">All Prices</option>
+                        <option value="0-20000" {% if current_min_price == 0 and current_max_price == 20000 %}selected{% endif %}>Under ₹20,000</option>
+                        <option value="20000-40000" {% if current_min_price == 20000 and current_max_price == 40000 %}selected{% endif %}>₹20,000 - ₹40,000</option>
+                        <option value="40000-70000" {% if current_min_price == 40000 and current_max_price == 70000 %}selected{% endif %}>₹40,000 - ₹70,000</option>
+                        <option value="70000-100000" {% if current_min_price == 70000 and current_max_price == 100000 %}selected{% endif %}>₹70,000 - ₹1,00,000</option>
+                        <option value="100000-999999" {% if current_min_price == 100000 %}selected{% endif %}>Above ₹1,00,000</option>
+                    </select>
+                </div>
+
+                <div>
+                    <select id="sort-filter" class="w-full px-3 py-3 rounded-xl text-sm">
+                        <option value="">Featured / Latest</option>
+                        <option value="price_low" {% if current_sort == 'price_low' %}selected{% endif %}>Price: Low to High</option>
+                        <option value="price_high" {% if current_sort == 'price_high' %}selected{% endif %}>Price: High to Low</option>
+                        <option value="name" {% if current_sort == 'name' %}selected{% endif %}>Name: A to Z</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Products Grid -->
+<section class="px-4 sm:px-6 lg:px-8 pb-20">
+    <div class="max-w-7xl mx-auto">
+        {% if products.items %}
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            {% for product in products.items %}
+            {{ render_product_card(product) }}
+            {% endfor %}
+        </div>
+
+        <!-- Pagination -->
+        {% if products.pages > 1 %}
+        <div class="flex flex-wrap justify-center items-center gap-2 mt-10">
+            {% if products.has_prev %}
+            <a href="{{ url_for('shop', page=products.prev_num, brand=current_brand, condition=current_condition, min_price=current_min_price, max_price=current_max_price, sort_by=current_sort, search=current_search) }}"
+               class="px-4 py-2 rounded-xl glass hover:bg-white/10 transition-colors text-sm">Previous</a>
+            {% endif %}
+
+            {% for page_num in products.iter_pages() %}
+                {% if page_num %}
+                    {% if page_num == products.page %}
+                    <span class="px-4 py-2 rounded-xl btn-primary text-white text-sm font-semibold">{{ page_num }}</span>
+                    {% else %}
+                    <a href="{{ url_for('shop', page=page_num, brand=current_brand, condition=current_condition, min_price=current_min_price, max_price=current_max_price, sort_by=current_sort, search=current_search) }}"
+                       class="px-4 py-2 rounded-xl glass hover:bg-white/10 transition-colors text-sm">{{ page_num }}</a>
+                    {% endif %}
+                {% else %}
+                <span class="px-3 py-2 text-gray-500">...</span>
+                {% endif %}
+            {% endfor %}
+
+            {% if products.has_next %}
+            <a href="{{ url_for('shop', page=products.next_num, brand=current_brand, condition=current_condition, min_price=current_min_price, max_price=current_max_price, sort_by=current_sort, search=current_search) }}"
+               class="px-4 py-2 rounded-xl glass hover:bg-white/10 transition-colors text-sm">Next</a>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        {% else %}
+        <div class="glass rounded-2xl text-center py-20 px-6">
+            <p class="text-4xl mb-4">📱</p>
+            <h3 class="text-xl font-semibold text-white mb-2">No smartphones matched your filter</h3>
+            <p class="text-gray-400 mb-6">Try clearing filters or searching another model</p>
+            <a href="/shop" class="btn-primary inline-block px-6 py-3 rounded-full text-white font-semibold">Show All Phones</a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const searchInput = document.getElementById('search-input');
+    const brandFilter = document.getElementById('brand-filter');
+    const conditionFilter = document.getElementById('condition-filter');
+    const priceFilter = document.getElementById('price-filter');
+    const sortFilter = document.getElementById('sort-filter');
+
+    function applyFilters() {
+        const params = new URLSearchParams();
+        const search = searchInput.value.trim();
+        const brand = brandFilter.value;
+        const condition = conditionFilter.value;
+        const price = priceFilter.value;
+        const sort = sortFilter.value;
+
+        if (search) params.set('search', search);
+        if (brand) params.set('brand', brand);
+        if (condition) params.set('condition', condition);
+        if (price) {
+            const [min, max] = price.split('-');
+            params.set('min_price', min);
+            params.set('max_price', max);
+        }
+        if (sort) params.set('sort_by', sort);
+
+        window.location.href = '/shop?' + params.toString();
+    }
+
+    let searchTimeout;
+    searchInput.addEventListener('input', function() {
+        clearTimeout(searchTimeout);
+        searchTimeout = setTimeout(applyFilters, 500);
+    });
+
+    brandFilter.addEventListener('change', applyFilters);
+    conditionFilter.addEventListener('change', applyFilters);
+    priceFilter.addEventListener('change', applyFilters);
+    sortFilter.addEventListener('change', applyFilters);
+});
+</script>
+{% endblock %}

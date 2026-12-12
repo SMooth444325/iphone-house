@@ -1,0 +1,764 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Studio - {{ site.store_name }}{% endblock %}
+
+{% block content %}
+<section class="py-8 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-7xl mx-auto">
+        <!-- Admin Header -->
+        <div class="glass rounded-3xl p-6 mb-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4 border border-white/15">
+            <div class="flex items-center gap-4">
+                {% if site.logo_image %}
+                <img src="{{ site.logo_image }}" alt="{{ site.store_name }}" class="h-12 w-auto object-contain rounded-xl">
+                {% else %}
+                <div class="w-14 h-12 rounded-2xl bg-black/60 border border-white/15 flex flex-col items-center justify-center px-2 shadow-lg">
+                    <svg viewBox="0 0 180 34" class="h-5 w-auto" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M88 18 C87 9, 94 3, 104 1 C105 10, 98 16, 88 18 Z" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M12 31 C40 13, 66 17, 90 23 C114 17, 140 13, 168 31" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </div>
+                {% endif %}
+                <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <h1 class="text-2xl sm:text-3xl font-bold gradient-text">{{ site.store_name }} Admin Studio</h1>
+                        <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                            🔓 {{ current_pin_label }}
+                        </span>
+                    </div>
+                    <p class="text-gray-400 text-sm">Manage all phones, brands, website UI, orders, reviews, and PIN security</p>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2.5">
+                <a href="/" target="_blank" class="px-4 py-2.5 rounded-xl glass text-sm text-gray-200 hover:bg-white/10 transition-all">
+                    🌐 View Website
+                </a>
+                <a href="/admin/product/add" class="btn-primary px-5 py-2.5 rounded-xl text-sm text-white font-semibold">
+                    + Add Phone
+                </a>
+                <form method="POST" action="/admin/logout" class="inline">
+                    <button type="submit" class="px-4 py-2.5 rounded-xl bg-red-500/15 border border-red-500/30 text-red-300 text-sm font-medium hover:bg-red-500/25 transition-all">
+                        🔒 Lock Admin
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Tab Navigation -->
+        <div class="flex flex-wrap gap-2 mb-8">
+            {% set tabs = [
+                ('overview', '📊 Overview'),
+                ('products', '📱 Products (' ~ all_products_count ~ ')'),
+                ('brands', '🏷️ Brands (' ~ (brands | length) ~ ')'),
+                ('cms', '🎨 Website UI & Content'),
+                ('reviews', '⭐ Reviews (' ~ (reviews | length) ~ ')'),
+                ('orders', '📦 Orders (' ~ (orders | length) ~ ')'),
+                ('security', '🔐 PIN Security (' ~ active_pin_count ~ '/' ~ max_active_pins ~ ')')
+            ] %}
+            {% for t_id, t_label in tabs %}
+            <a href="{{ url_for('admin', tab=t_id) }}"
+               class="px-4 py-2.5 rounded-xl text-sm font-medium transition-all {% if active_tab == t_id %}btn-primary text-white shadow-lg{% else %}glass text-gray-300 hover:text-white hover:bg-white/10{% endif %}">
+                {{ t_label }}
+            </a>
+            {% endfor %}
+        </div>
+
+        <!-- ==================== TAB 1: OVERVIEW ==================== -->
+        {% if active_tab == 'overview' %}
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-8">
+            <div class="glass rounded-2xl p-6">
+                <p class="text-gray-400 text-xs uppercase tracking-wider mb-1">Live Smartphones</p>
+                <p class="text-3xl font-bold text-white">{{ live_products_count }}</p>
+                <p class="text-xs text-gray-500 mt-1">{{ demo_products_count }} demo/hidden</p>
+            </div>
+            <div class="glass rounded-2xl p-6">
+                <p class="text-gray-400 text-xs uppercase tracking-wider mb-1">Mobile Brands</p>
+                <p class="text-3xl font-bold text-indigo-400">{{ brands | length }}</p>
+                <p class="text-xs text-gray-500 mt-1">Separate sections active</p>
+            </div>
+            <div class="glass rounded-2xl p-6">
+                <p class="text-gray-400 text-xs uppercase tracking-wider mb-1">Customer Orders</p>
+                <p class="text-3xl font-bold text-emerald-400">{{ orders | length }}</p>
+                <p class="text-xs text-gray-500 mt-1">WhatsApp: {% if WHATSAPP_ACCESS_TOKEN %}Connected{% else %}Manual Link{% endif %}</p>
+            </div>
+            <div class="glass rounded-2xl p-6">
+                <p class="text-gray-400 text-xs uppercase tracking-wider mb-1">Active Admin PINs</p>
+                <p class="text-3xl font-bold text-purple-400">{{ active_pin_count }} / {{ max_active_pins }}</p>
+                <p class="text-xs text-gray-500 mt-1">Multi-PIN access enabled</p>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="glass rounded-2xl p-6">
+                <h2 class="text-lg font-bold text-white mb-4">Quick Admin Actions</h2>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <a href="/admin/product/add" class="glass rounded-xl p-4 hover:bg-white/10 transition-all">
+                        <p class="font-semibold text-white">➕ Add New Smartphone</p>
+                        <p class="text-xs text-gray-400 mt-1">Add any iPhone or Android model with images</p>
+                    </a>
+                    <a href="{{ url_for('admin', tab='cms') }}" class="glass rounded-xl p-4 hover:bg-white/10 transition-all">
+                        <p class="font-semibold text-white">🎨 Edit Website UI & Text</p>
+                        <p class="text-xs text-gray-400 mt-1">Change hero, colors, sections, contacts</p>
+                    </a>
+                    <a href="{{ url_for('admin', tab='brands') }}" class="glass rounded-xl p-4 hover:bg-white/10 transition-all">
+                        <p class="font-semibold text-white">🏷️ Manage Brand Sections</p>
+                        <p class="text-xs text-gray-400 mt-1">Add, reorder, or hide brand sections</p>
+                    </a>
+                    <a href="{{ url_for('admin', tab='security') }}" class="glass rounded-xl p-4 hover:bg-white/10 transition-all">
+                        <p class="font-semibold text-white">🔐 Manage Admin PINs</p>
+                        <p class="text-xs text-gray-400 mt-1">Change PIN or run up to 3 PINs at once</p>
+                    </a>
+                </div>
+            </div>
+
+            <div class="glass rounded-2xl p-6">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-lg font-bold text-white">Recent Orders</h2>
+                    <a href="{{ url_for('admin', tab='orders') }}" class="text-xs text-indigo-400 hover:underline">View All →</a>
+                </div>
+                {% if orders %}
+                <div class="space-y-3">
+                    {% for order in orders[:5] %}
+                    <div class="flex items-center justify-between bg-white/5 rounded-xl px-4 py-3">
+                        <div>
+                            <p class="text-sm font-semibold text-white">{{ order.order_id }} • {{ order.full_name }}</p>
+                            <p class="text-xs text-gray-400">{{ order.product_name }} • ₹{{ "{:,.0f}".format(order.total_price) }}</p>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-full text-xs font-medium bg-indigo-500/20 text-indigo-300">{{ order.status }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-gray-400 text-sm">No orders placed yet.</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- ==================== TAB 2: PRODUCTS ==================== -->
+        {% elif active_tab == 'products' %}
+        <div class="glass rounded-2xl p-6">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+                <form method="GET" action="/admin" class="flex flex-wrap items-center gap-3 flex-1">
+                    <input type="hidden" name="tab" value="products">
+                    <input type="text" name="q" value="{{ search_q }}" placeholder="Search model or brand..." class="px-4 py-2.5 rounded-xl text-sm flex-1 min-w-[200px]">
+                    <select name="brand" class="px-4 py-2.5 rounded-xl text-sm">
+                        <option value="">All Brands</option>
+                        {% for b in brands %}
+                        <option value="{{ b.name }}" {% if brand_filter == b.name %}selected{% endif %}>{{ b.emoji }} {{ b.name }}</option>
+                        {% endfor %}
+                    </select>
+                    <button type="submit" class="btn-primary px-5 py-2.5 rounded-xl text-sm text-white font-semibold">Filter</button>
+                    {% if brand_filter or search_q %}
+                    <a href="{{ url_for('admin', tab='products') }}" class="px-4 py-2.5 rounded-xl glass text-sm text-gray-300">Reset</a>
+                    {% endif %}
+                </form>
+                <a href="/admin/product/add" class="btn-primary px-5 py-2.5 rounded-xl text-sm text-white font-semibold text-center">
+                    + Add New Phone
+                </a>
+            </div>
+
+            {% if products %}
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm">
+                    <thead>
+                        <tr class="text-left text-gray-400 border-b border-white/10">
+                            <th class="pb-3 pr-3">Phone</th>
+                            <th class="pb-3 pr-3">Brand / Series</th>
+                            <th class="pb-3 pr-3">Quick Price & Stock</th>
+                            <th class="pb-3 pr-3">Flags (Click to Toggle)</th>
+                            <th class="pb-3 text-right">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-white/5">
+                        {% for product in products %}
+                        {% set imgs = product.images | from_json if product.images else [] %}
+                        {% set thumb = imgs[0] if imgs else url_for('phone_art', product_id=product.id) %}
+                        <tr class="hover:bg-white/[0.02]">
+                            <td class="py-3 pr-3">
+                                <div class="flex items-center gap-3">
+                                    <img src="{{ thumb }}" onerror="this.onerror=null;this.src='{{ url_for('phone_art', product_id=product.id) }}';" class="w-11 h-11 rounded-xl object-contain bg-gray-900 p-1 flex-shrink-0">
+                                    <div>
+                                        <p class="text-white font-semibold">{{ product.name }}</p>
+                                        <p class="text-xs text-gray-400">{{ product.condition }} • {{ product.storage or 'N/A' }}</p>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="py-3 pr-3">
+                                <span class="text-indigo-300 font-medium block">{{ product.brand }}</span>
+                                <span class="text-xs text-gray-500">{{ product.category }}</span>
+                            </td>
+                            <td class="py-3 pr-3">
+                                <form method="POST" action="/admin/product/{{ product.id }}/quick-update?brand={{ brand_filter | urlencode }}&q={{ search_q | urlencode }}" class="flex items-center gap-2">
+                                    <input type="number" name="selling_price" value="{{ product.selling_price | int }}" class="w-24 px-2 py-1.5 rounded-lg text-xs" title="Selling Price ₹">
+                                    <input type="number" name="stock" value="{{ product.stock }}" class="w-16 px-2 py-1.5 rounded-lg text-xs" title="Stock">
+                                    <button type="submit" class="px-2.5 py-1.5 rounded-lg bg-indigo-500/20 text-indigo-300 hover:bg-indigo-500/40 text-xs font-medium">Save</button>
+                                </form>
+                            </td>
+                            <td class="py-3 pr-3">
+                                <div class="flex flex-wrap gap-1.5">
+                                    {% for field, label_on, label_off, cls_on in [
+                                        ('is_demo', 'Demo', 'Live', 'bg-yellow-500/20 text-yellow-300'),
+                                        ('is_featured', 'Featured', 'Featured', 'bg-indigo-500/30 text-indigo-200'),
+                                        ('is_latest', 'Latest', 'Latest', 'bg-emerald-500/25 text-emerald-300'),
+                                        ('is_best_seller', 'Best Seller', 'Best', 'bg-amber-500/25 text-amber-300')
+                                    ] %}
+                                    {% set val = product[field] %}
+                                    <form method="POST" action="/admin/product/{{ product.id }}/quick-update?brand={{ brand_filter | urlencode }}&q={{ search_q | urlencode }}">
+                                        <input type="hidden" name="toggle_field" value="{{ field }}">
+                                        <button type="submit" class="px-2 py-1 rounded-full text-[11px] font-medium transition-all {% if field == 'is_demo' %}{% if val %}bg-yellow-500/20 text-yellow-300{% else %}bg-emerald-500/20 text-emerald-300{% endif %}{% else %}{% if val %}{{ cls_on }}{% else %}bg-white/5 text-gray-500 hover:text-gray-300{% endif %}{% endif %}">
+                                            {% if field == 'is_demo' %}{{ label_on if val else label_off }}{% else %}{{ '✓ ' if val else '' }}{{ label_on if val else label_off }}{% endif %}
+                                        </button>
+                                    </form>
+                                    {% endfor %}
+                                </div>
+                            </td>
+                            <td class="py-3 text-right">
+                                <div class="inline-flex gap-2">
+                                    <a href="/admin/product/{{ product.id }}/edit" class="px-3 py-1.5 rounded-lg bg-blue-500/20 text-blue-300 hover:bg-blue-500/35 text-xs font-medium">Edit</a>
+                                    <form method="POST" action="/admin/product/{{ product.id }}/delete" onsubmit="return confirm('Delete {{ product.name }}?')">
+                                        <button type="submit" class="px-3 py-1.5 rounded-lg bg-red-500/20 text-red-300 hover:bg-red-500/35 text-xs font-medium">Delete</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="text-gray-400 text-center py-8">No products match your search.</p>
+            {% endif %}
+        </div>
+
+        <!-- ==================== TAB 3: BRANDS ==================== -->
+        {% elif active_tab == 'brands' %}
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Add New Brand -->
+            <div class="glass rounded-2xl p-6 h-fit">
+                <h2 class="text-lg font-bold text-white mb-4">Add New Mobile Brand</h2>
+                <form method="POST" action="/admin/brand/add" class="space-y-4">
+                    <div>
+                        <label class="text-xs text-gray-300 block mb-1">Brand Name *</label>
+                        <input type="text" name="name" required placeholder="e.g., Sony Xperia" class="w-full px-3 py-2.5 rounded-xl text-sm">
+                    </div>
+                    <div>
+                        <label class="text-xs text-gray-300 block mb-1">Display Title</label>
+                        <input type="text" name="display_name" placeholder="e.g., Sony" class="w-full px-3 py-2.5 rounded-xl text-sm">
+                    </div>
+                    <div>
+                        <label class="text-xs text-gray-300 block mb-1">Section Tagline</label>
+                        <input type="text" name="tagline" placeholder="e.g., Cinema Pro Smartphones" class="w-full px-3 py-2.5 rounded-xl text-sm">
+                    </div>
+                    <div class="grid grid-cols-3 gap-2">
+                        <div>
+                            <label class="text-xs text-gray-300 block mb-1">Icon/Emoji</label>
+                            <input type="text" name="emoji" value="📱" class="w-full px-3 py-2.5 rounded-xl text-sm text-center">
+                        </div>
+                        <div>
+                            <label class="text-xs text-gray-300 block mb-1">Color</label>
+                            <input type="color" name="accent_color" value="#6366f1" class="w-full h-10 rounded-xl p-1 cursor-pointer">
+                        </div>
+                        <div>
+                            <label class="text-xs text-gray-300 block mb-1">Order</label>
+                            <input type="number" name="sort_order" value="20" class="w-full px-3 py-2.5 rounded-xl text-sm">
+                        </div>
+                    </div>
+                    <div class="flex gap-4 pt-1">
+                        <label class="flex items-center gap-2 text-xs text-gray-300">
+                            <input type="checkbox" name="show_on_home" checked class="w-4 h-4 accent-indigo-500"> Show Section on Home
+                        </label>
+                        <label class="flex items-center gap-2 text-xs text-gray-300">
+                            <input type="checkbox" name="is_active" checked class="w-4 h-4 accent-indigo-500"> Active
+                        </label>
+                    </div>
+                    <button type="submit" class="btn-primary w-full py-3 rounded-xl text-white font-semibold text-sm">
+                        + Create Brand Section
+                    </button>
+                </form>
+            </div>
+
+            <!-- Existing Brands -->
+            <div class="lg:col-span-2 glass rounded-2xl p-6">
+                <h2 class="text-lg font-bold text-white mb-4">Manage All Brand Sections</h2>
+                <div class="space-y-3">
+                    {% for b in brands %}
+                    <form method="POST" action="/admin/brand/{{ b.id }}/update" class="bg-white/5 border border-white/10 rounded-2xl p-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
+                            <div class="sm:col-span-1">
+                                <input type="text" name="emoji" value="{{ b.emoji }}" class="w-full px-2 py-2 rounded-lg text-center text-lg">
+                            </div>
+                            <div class="sm:col-span-3">
+                                <input type="text" name="name" value="{{ b.name }}" class="w-full px-3 py-2 rounded-lg text-sm font-semibold" title="Brand Key">
+                            </div>
+                            <div class="sm:col-span-3">
+                                <input type="text" name="display_name" value="{{ b.display_name }}" class="w-full px-3 py-2 rounded-lg text-sm" title="Display Title">
+                            </div>
+                            <div class="sm:col-span-3">
+                                <input type="text" name="tagline" value="{{ b.tagline }}" class="w-full px-3 py-2 rounded-lg text-xs" placeholder="Section tagline">
+                            </div>
+                            <div class="sm:col-span-1">
+                                <input type="number" name="sort_order" value="{{ b.sort_order }}" class="w-full px-2 py-2 rounded-lg text-xs text-center" title="Sort Order">
+                            </div>
+                            <div class="sm:col-span-1">
+                                <input type="color" name="accent_color" value="{{ b.accent_color }}" class="w-full h-9 rounded-lg p-0.5 cursor-pointer">
+                            </div>
+                        </div>
+                        <div class="flex flex-wrap items-center justify-between gap-3 mt-3 pt-3 border-t border-white/10">
+                            <div class="flex items-center gap-4">
+                                <label class="flex items-center gap-1.5 text-xs text-gray-300">
+                                    <input type="checkbox" name="show_on_home" {% if b.show_on_home %}checked{% endif %} class="w-4 h-4 accent-indigo-500"> Show Section on Home
+                                </label>
+                                <label class="flex items-center gap-1.5 text-xs text-gray-300">
+                                    <input type="checkbox" name="is_active" {% if b.is_active %}checked{% endif %} class="w-4 h-4 accent-indigo-500"> Active
+                                </label>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <button type="submit" class="px-3.5 py-1.5 rounded-lg btn-primary text-white text-xs font-semibold">Save</button>
+                    </form>
+                                {% if b.name != 'Apple iPhone' %}
+                                <form method="POST" action="/admin/brand/{{ b.id }}/delete" onsubmit="return confirm('Delete brand {{ b.name }}?')">
+                                    <button type="submit" class="px-3 py-1.5 rounded-lg bg-red-500/20 text-red-300 hover:bg-red-500/35 text-xs">Delete</button>
+                                </form>
+                                {% endif %}
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== TAB 4: WEBSITE UI & CONTENT (FULL CMS) ==================== -->
+        {% elif active_tab == 'cms' %}
+        <form method="POST" action="/admin/settings/save" enctype="multipart/form-data" class="space-y-6">
+            <!-- Store Identity & Theme Colors -->
+            <div class="glass rounded-2xl p-6">
+                <h2 class="text-xl font-bold text-white mb-4">Store Identity, Logo, Announcement & Theme Colors</h2>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div>
+                        <label class="text-xs text-gray-300 block mb-1">Store Name</label>
+                        <input type="text" name="store_name" value="{{ site.store_name }}" class="w-full px-4 py-2.5 rounded-xl text-sm">
+                    </div>
+                    <div>
+                        <label class="text-xs text-gray-300 block mb-1">Store Tagline</label>
+                        <input type="text" name="store_tagline" value="{{ site.store_tagline }}" class="w-full px-4 py-2.5 rounded-xl text-sm">
+                    </div>
+                    <div>
+                        <label class="text-xs text-gray-300 block mb-1">Store Location</label>
+                        <input type="text" name="store_location" value="{{ site.store_location }}" class="w-full px-4 py-2.5 rounded-xl text-sm">
+                    </div>
+                    <div>
+                        <label class="text-xs text-gray-300 block mb-1">Custom Logo Image URL (blank = default iPhone House logo)</label>
+                        <input type="text" name="logo_image" value="{{ site.logo_image or '' }}" placeholder="Leave blank for iPHONE HOUSE vector logo" class="w-full px-4 py-2.5 rounded-xl text-sm">
+                    </div>
+                    <div>
+                        <label class="text-xs text-gray-300 block mb-1">Upload Custom Logo File</label>
+                        <input type="file" name="logo_file" accept="image/*" class="w-full px-3 py-2 rounded-xl text-xs">
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="text-xs text-gray-300 block mb-1">Primary Accent</label>
+                            <input type="color" name="accent_primary" value="{{ site.accent_primary }}" class="w-full h-10 rounded-xl p-1 cursor-pointer">
+                        </div>
+                        <div>
+                            <label class="text-xs text-gray-300 block mb-1">Secondary Accent</label>
+                            <input type="color" name="accent_secondary" value="{{ site.accent_secondary }}" class="w-full h-10 rounded-xl p-1 cursor-pointer">
+                        </div>
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="text-xs text-gray-300 block mb-1">Top Announcement Banner Text</label>
+                        <input type="text" name="announcement_bar" value="{{ site.announcement_bar }}" class="w-full px-4 py-2.5 rounded-xl text-sm">
+                    </div>
+                    <div class="flex items-end pb-2">
+                        <label class="flex items-center gap-2 text-sm text-white">
+                            <input type="checkbox" name="show_announcement" {% if site.show_announcement == 'true' %}checked{% endif %} class="w-4 h-4 accent-indigo-500"> Show Top Announcement
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Hero Section -->
+            <div class="glass rounded-2xl p-6">
+                <h2 class="text-xl font-bold text-white mb-4">Hero Banner Section</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="text-xs text-gray-300 block mb-1">Hero Badge</label>
+                        <input type="text" name="hero_badge" value="{{ site.hero_badge }}" class="w-full px-4 py-2.5 rounded-xl text-sm">
+                    </div>
+                    <div>
+                        <label class="text-xs text-gray-300 block mb-1">Hero Title</label>
+                        <input type="text" name="hero_title" value="{{ site.hero_title }}" class="w-full px-4 py-2.5 rounded-xl text-sm">
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="text-xs text-gray-300 block mb-1">Hero Subtitle</label>
+                        <textarea name="hero_subtitle" rows="2" class="w-full px-4 py-2.5 rounded-xl text-sm">{{ site.hero_subtitle }}</textarea>
+                    </div>
+                    <div>
+                        <label class="text-xs text-gray-300 block mb-1">Primary Button Label</label>
+                        <input type="text" name="hero_btn_primary" value="{{ site.hero_btn_primary }}" class="w-full px-4 py-2.5 rounded-xl text-sm">
+                    </div>
+                    <div>
+                        <label class="text-xs text-gray-300 block mb-1">Secondary Button Label</label>
+                        <input type="text" name="hero_btn_secondary" value="{{ site.hero_btn_secondary }}" class="w-full px-4 py-2.5 rounded-xl text-sm">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Homepage Sections Visibility & Titles -->
+            <div class="glass rounded-2xl p-6">
+                <h2 class="text-xl font-bold text-white mb-4">Homepage Sections & Headings</h2>
+                <div class="flex flex-wrap gap-5 mb-6 pb-5 border-b border-white/10">
+                    {% for key, lbl in [
+                        ('show_iphone_section', 'Show Dedicated iPhone Section'),
+                        ('show_brand_sections', 'Show Individual Brand Sections'),
+                        ('show_featured_section', 'Show Featured Section'),
+                        ('show_latest_section', 'Show Latest Section'),
+                        ('show_bestseller_section', 'Show Best Sellers Section'),
+                        ('show_why_section', 'Show Why Choose Us'),
+                        ('show_reviews_section', 'Show Customer Reviews'),
+                        ('show_contact_section', 'Show Contact Section')
+                    ] %}
+                    <label class="flex items-center gap-2 text-sm text-gray-200">
+                        <input type="checkbox" name="{{ key }}" {% if site[key] == 'true' %}checked{% endif %} class="w-4 h-4 accent-indigo-500">
+                        <span>{{ lbl }}</span>
+                    </label>
+                    {% endfor %}
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="text-xs text-gray-300 block mb-1">iPhone Section Title</label>
+                        <input type="text" name="iphone_section_title" value="{{ site.iphone_section_title }}" class="w-full px-4 py-2 rounded-xl text-sm">
+                    </div>
+                    <div>
+                        <label class="text-xs text-gray-300 block mb-1">iPhone Section Subtitle</label>
+                        <input type="text" name="iphone_section_subtitle" value="{{ site.iphone_section_subtitle }}" class="w-full px-4 py-2 rounded-xl text-sm">
+                    </div>
+                    <div>
+                        <label class="text-xs text-gray-300 block mb-1">Brands Grid Title</label>
+                        <input type="text" name="brands_section_title" value="{{ site.brands_section_title }}" class="w-full px-4 py-2 rounded-xl text-sm">
+                    </div>
+                    <div>
+                        <label class="text-xs text-gray-300 block mb-1">Brands Grid Subtitle</label>
+                        <input type="text" name="brands_section_subtitle" value="{{ site.brands_section_subtitle }}" class="w-full px-4 py-2 rounded-xl text-sm">
+                    </div>
+                    <div>
+                        <label class="text-xs text-gray-300 block mb-1">Featured Title</label>
+                        <input type="text" name="featured_section_title" value="{{ site.featured_section_title }}" class="w-full px-4 py-2 rounded-xl text-sm">
+                    </div>
+                    <div>
+                        <label class="text-xs text-gray-300 block mb-1">Featured Subtitle</label>
+                        <input type="text" name="featured_section_subtitle" value="{{ site.featured_section_subtitle }}" class="w-full px-4 py-2 rounded-xl text-sm">
+                    </div>
+                    <div>
+                        <label class="text-xs text-gray-300 block mb-1">Latest Title</label>
+                        <input type="text" name="latest_section_title" value="{{ site.latest_section_title }}" class="w-full px-4 py-2 rounded-xl text-sm">
+                    </div>
+                    <div>
+                        <label class="text-xs text-gray-300 block mb-1">Latest Subtitle</label>
+                        <input type="text" name="latest_section_subtitle" value="{{ site.latest_section_subtitle }}" class="w-full px-4 py-2 rounded-xl text-sm">
+                    </div>
+                    <div>
+                        <label class="text-xs text-gray-300 block mb-1">Best Sellers Title</label>
+                        <input type="text" name="bestseller_section_title" value="{{ site.bestseller_section_title }}" class="w-full px-4 py-2 rounded-xl text-sm">
+                    </div>
+                    <div>
+                        <label class="text-xs text-gray-300 block mb-1">Best Sellers Subtitle</label>
+                        <input type="text" name="bestseller_section_subtitle" value="{{ site.bestseller_section_subtitle }}" class="w-full px-4 py-2 rounded-xl text-sm">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Why Choose Us Cards -->
+            <div class="glass rounded-2xl p-6">
+                <h2 class="text-xl font-bold text-white mb-4">Why Choose Us Section</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                    <div>
+                        <label class="text-xs text-gray-300 block mb-1">Section Title</label>
+                        <input type="text" name="why_section_title" value="{{ site.why_section_title }}" class="w-full px-4 py-2 rounded-xl text-sm">
+                    </div>
+                    <div>
+                        <label class="text-xs text-gray-300 block mb-1">Section Subtitle</label>
+                        <input type="text" name="why_section_subtitle" value="{{ site.why_section_subtitle }}" class="w-full px-4 py-2 rounded-xl text-sm">
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    {% for i in [1, 2, 3] %}
+                    <div class="bg-white/5 rounded-xl p-4 space-y-2">
+                        <input type="text" name="why_{{ i }}_title" value="{{ site['why_' ~ i ~ '_title'] }}" class="w-full px-3 py-2 rounded-lg text-sm font-semibold" placeholder="Card {{ i }} Title">
+                        <textarea name="why_{{ i }}_desc" rows="2" class="w-full px-3 py-2 rounded-lg text-xs" placeholder="Card {{ i }} Description">{{ site['why_' ~ i ~ '_desc'] }}</textarea>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- WhatsApp Contacts & Footer -->
+            <div class="glass rounded-2xl p-6">
+                <h2 class="text-xl font-bold text-white mb-4">WhatsApp Contacts & Footer</h2>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+                    <div>
+                        <label class="text-xs text-gray-300 block mb-1">Contact 1 Name</label>
+                        <input type="text" name="contact_1_name" value="{{ site.contact_1_name }}" class="w-full px-4 py-2 rounded-xl text-sm">
+                    </div>
+                    <div>
+                        <label class="text-xs text-gray-300 block mb-1">Contact 1 WhatsApp (with 91)</label>
+                        <input type="text" name="contact_1_phone" value="{{ site.contact_1_phone }}" class="w-full px-4 py-2 rounded-xl text-sm">
+                    </div>
+                    <div>
+                        <label class="text-xs text-gray-300 block mb-1">Contact 1 Display Number</label>
+                        <input type="text" name="contact_1_display" value="{{ site.contact_1_display }}" class="w-full px-4 py-2 rounded-xl text-sm">
+                    </div>
+                    <div>
+                        <label class="text-xs text-gray-300 block mb-1">Contact 2 Name</label>
+                        <input type="text" name="contact_2_name" value="{{ site.contact_2_name }}" class="w-full px-4 py-2 rounded-xl text-sm">
+                    </div>
+                    <div>
+                        <label class="text-xs text-gray-300 block mb-1">Contact 2 WhatsApp (with 91)</label>
+                        <input type="text" name="contact_2_phone" value="{{ site.contact_2_phone }}" class="w-full px-4 py-2 rounded-xl text-sm">
+                    </div>
+                    <div>
+                        <label class="text-xs text-gray-300 block mb-1">Contact 2 Display Number</label>
+                        <input type="text" name="contact_2_display" value="{{ site.contact_2_display }}" class="w-full px-4 py-2 rounded-xl text-sm">
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="text-xs text-gray-300 block mb-1">Footer Description</label>
+                        <textarea name="footer_description" rows="2" class="w-full px-4 py-2 rounded-xl text-sm">{{ site.footer_description }}</textarea>
+                    </div>
+                    <div>
+                        <label class="text-xs text-gray-300 block mb-1">Footer Copyright Text</label>
+                        <input type="text" name="footer_copyright" value="{{ site.footer_copyright }}" class="w-full px-4 py-2 rounded-xl text-sm">
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex justify-end">
+                <button type="submit" class="btn-primary px-8 py-4 rounded-2xl text-white font-semibold text-base shadow-lg">
+                    💾 Save All Website Changes
+                </button>
+            </div>
+        </form>
+
+        <!-- ==================== TAB 5: REVIEWS ==================== -->
+        {% elif active_tab == 'reviews' %}
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div class="glass rounded-2xl p-6 h-fit">
+                <h2 class="text-lg font-bold text-white mb-4">Add Customer Review</h2>
+                <form method="POST" action="/admin/review/add" class="space-y-4">
+                    <div>
+                        <label class="text-xs text-gray-300 block mb-1">Customer Name *</label>
+                        <input type="text" name="customer_name" required placeholder="e.g., Rohit Goyal" class="w-full px-3 py-2.5 rounded-xl text-sm">
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="text-xs text-gray-300 block mb-1">Initials</label>
+                            <input type="text" name="initials" maxlength="4" placeholder="RG" class="w-full px-3 py-2.5 rounded-xl text-sm">
+                        </div>
+                        <div>
+                            <label class="text-xs text-gray-300 block mb-1">Rating</label>
+                            <select name="rating" class="w-full px-3 py-2.5 rounded-xl text-sm">
+                                <option value="5">5 Stars ★★★★★</option>
+                                <option value="4">4 Stars ★★★★</option>
+                                <option value="3">3 Stars ★★★</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="text-xs text-gray-300 block mb-1">Review Comment *</label>
+                        <textarea name="comment" required rows="3" class="w-full px-3 py-2.5 rounded-xl text-sm" placeholder="Customer feedback..."></textarea>
+                    </div>
+                    <button type="submit" class="btn-primary w-full py-3 rounded-xl text-white font-semibold text-sm">+ Add Review</button>
+                </form>
+            </div>
+
+            <div class="lg:col-span-2 glass rounded-2xl p-6 space-y-4">
+                <h2 class="text-lg font-bold text-white">Manage Reviews</h2>
+                {% for rev in reviews %}
+                <form method="POST" action="/admin/review/{{ rev.id }}/update" class="bg-white/5 border border-white/10 rounded-2xl p-4 space-y-3">
+                    <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+                        <input type="text" name="customer_name" value="{{ rev.customer_name }}" class="sm:col-span-2 px-3 py-2 rounded-lg text-sm font-semibold">
+                        <input type="text" name="initials" value="{{ rev.initials }}" maxlength="4" class="px-3 py-2 rounded-lg text-sm text-center">
+                        <select name="rating" class="px-3 py-2 rounded-lg text-sm">
+                            {% for r in [5,4,3,2,1] %}
+                            <option value="{{ r }}" {% if rev.rating == r %}selected{% endif %}>{{ r }} ★</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <textarea name="comment" rows="2" class="w-full px-3 py-2 rounded-lg text-sm">{{ rev.comment }}</textarea>
+                    <div class="flex items-center justify-between">
+                        <label class="flex items-center gap-2 text-xs text-gray-300">
+                            <input type="checkbox" name="is_active" {% if rev.is_active %}checked{% endif %} class="w-4 h-4 accent-indigo-500"> Show on Website
+                        </label>
+                        <div class="flex gap-2">
+                            <button type="submit" class="px-3.5 py-1.5 rounded-lg btn-primary text-white text-xs font-semibold">Save</button>
+                </form>
+                            <form method="POST" action="/admin/review/{{ rev.id }}/delete" onsubmit="return confirm('Delete this review?')">
+                                <button type="submit" class="px-3 py-1.5 rounded-lg bg-red-500/20 text-red-300 text-xs">Delete</button>
+                            </form>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- ==================== TAB 6: ORDERS ==================== -->
+        {% elif active_tab == 'orders' %}
+        <div class="glass rounded-2xl p-6">
+            <h2 class="text-xl font-bold text-white mb-4">Customer Orders</h2>
+            {% if orders %}
+            <div class="space-y-4">
+                {% for order in orders %}
+                {% set items = order.order_items | from_json if order.order_items else [] %}
+                <div class="bg-white/5 border border-white/10 rounded-2xl p-5">
+                    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-3">
+                        <div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="text-white font-bold">{{ order.order_id }}</span>
+                                <span class="text-gray-300 text-sm">• {{ order.full_name }}</span>
+                                <span class="px-2.5 py-0.5 rounded-full text-xs bg-indigo-500/20 text-indigo-300">{{ order.payment_method }}</span>
+                                <span class="px-2.5 py-0.5 rounded-full text-xs
+                                    {% if order.status == 'Pending' %}bg-yellow-500/20 text-yellow-300
+                                    {% elif order.status == 'Confirmed' %}bg-green-500/20 text-green-300
+                                    {% elif order.status == 'Shipped' %}bg-blue-500/20 text-blue-300
+                                    {% elif order.status == 'Delivered' %}bg-purple-500/20 text-purple-300
+                                    {% else %}bg-red-500/20 text-red-300{% endif %}">
+                                    {{ order.status }}
+                                </span>
+                            </div>
+                            <p class="text-xs text-gray-400 mt-1">
+                                📞 {{ order.mobile_number }} | 💬 WhatsApp: {{ order.whatsapp_number }} | 📍 {{ order.address }}, {{ order.city }}, {{ order.state }} - {{ order.pin_code }}
+                            </p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-3">
+                            <span class="text-xl font-bold text-white">₹{{ "{:,.0f}".format(order.total_price) }}</span>
+                            <form method="POST" action="/admin/order/{{ order.id }}/update" class="flex gap-2">
+                                <select name="status" class="px-3 py-1.5 rounded-lg text-xs">
+                                    {% for st in ['Pending', 'Confirmed', 'Shipped', 'Delivered', 'Cancelled'] %}
+                                    <option value="{{ st }}" {% if order.status == st %}selected{% endif %}>{{ st }}</option>
+                                    {% endfor %}
+                                </select>
+                                <button type="submit" class="px-3 py-1.5 rounded-lg btn-primary text-white text-xs font-semibold">Update</button>
+                            </form>
+                            <form method="POST" action="/admin/order/{{ order.id }}/delete" onsubmit="return confirm('Delete order {{ order.order_id }}?')">
+                                <button type="submit" class="px-3 py-1.5 rounded-lg bg-red-500/20 text-red-300 text-xs">Delete</button>
+                            </form>
+                        </div>
+                    </div>
+                    {% if items %}
+                    <div class="flex flex-wrap gap-2 pt-3 border-t border-white/10">
+                        {% for it in items %}
+                        <span class="text-xs bg-white/5 px-3 py-1.5 rounded-lg text-gray-300">
+                            {{ it.name }} ({{ it.storage or 'Std' }} / {{ it.colour or 'Std' }}) × {{ it.quantity }} — ₹{{ "{:,.0f}".format(it.price) }}
+                        </span>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p class="text-gray-400 text-center py-8">No orders yet.</p>
+            {% endif %}
+        </div>
+
+        <!-- ==================== TAB 7: PIN SECURITY ==================== -->
+        {% elif active_tab == 'security' %}
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Create New PIN (Only inside Admin Panel) -->
+            <div class="glass rounded-2xl p-6 h-fit border border-indigo-500/30">
+                <div class="flex items-center justify-between mb-3">
+                    <h2 class="text-lg font-bold text-white">Create Additional PIN</h2>
+                    <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-indigo-500/20 text-indigo-300">
+                        {{ active_pin_count }} / {{ max_active_pins }} Active
+                    </span>
+                </div>
+                <p class="text-xs text-gray-400 mb-5">
+                    You can run up to {{ max_active_pins }} active Admin PINs simultaneously (e.g., Owner PIN + 2 Staff PINs). New PINs can only be created from inside this Admin Panel.
+                </p>
+
+                {% if active_pin_count < max_active_pins %}
+                <form method="POST" action="/admin/pins/create" class="space-y-4">
+                    <div>
+                        <label class="text-xs text-gray-300 block mb-1">PIN Label *</label>
+                        <input type="text" name="label" required placeholder="e.g., Manager PIN / Staff PIN" class="w-full px-3 py-2.5 rounded-xl text-sm">
+                    </div>
+                    <div>
+                        <label class="text-xs text-gray-300 block mb-1">New PIN (4-12 digits/chars) *</label>
+                        <input type="password" name="new_pin" required minlength="4" maxlength="12" autocomplete="new-password" placeholder="Enter new PIN" class="w-full px-3 py-2.5 rounded-xl text-sm">
+                    </div>
+                    <div>
+                        <label class="text-xs text-gray-300 block mb-1">Confirm New PIN *</label>
+                        <input type="password" name="confirm_pin" required minlength="4" maxlength="12" autocomplete="new-password" placeholder="Confirm new PIN" class="w-full px-3 py-2.5 rounded-xl text-sm">
+                    </div>
+                    <button type="submit" class="btn-primary w-full py-3 rounded-xl text-white font-semibold text-sm">
+                        🔐 Create Simultaneous PIN
+                    </button>
+                </form>
+                {% else %}
+                <div class="rounded-xl bg-amber-500/15 border border-amber-500/30 p-4 text-xs text-amber-300">
+                    Maximum {{ max_active_pins }} active PINs are currently running simultaneously. Disable or delete one slot to create another.
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Manage & Change Existing PINs -->
+            <div class="lg:col-span-2 glass rounded-2xl p-6">
+                <h2 class="text-lg font-bold text-white mb-4">Active & Stored Admin PINs</h2>
+                <div class="space-y-4">
+                    {% for p in pins %}
+                    <div class="bg-white/5 border {% if p.id == current_pin_id %}border-indigo-500/50{% else %}border-white/10{% endif %} rounded-2xl p-5">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                            <div class="flex items-center gap-2">
+                                <span class="text-lg">🔑</span>
+                                <span class="font-semibold text-white">{{ p.label }}</span>
+                                {% if p.id == current_pin_id %}
+                                <span class="px-2 py-0.5 rounded-full text-[11px] bg-indigo-500/25 text-indigo-300 font-medium">Current Session</span>
+                                {% endif %}
+                                {% if p.is_active %}
+                                <span class="px-2 py-0.5 rounded-full text-[11px] bg-emerald-500/20 text-emerald-300 font-medium">Active</span>
+                                {% else %}
+                                <span class="px-2 py-0.5 rounded-full text-[11px] bg-gray-500/20 text-gray-400 font-medium">Disabled</span>
+                                {% endif %}
+                            </div>
+                            <span class="text-xs text-gray-400">
+                                Last used: {{ p.last_used_at.strftime('%Y-%m-%d %H:%M') if p.last_used_at else 'Never' }}
+                            </span>
+                        </div>
+
+                        <form method="POST" action="/admin/pins/{{ p.id }}/change" class="grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
+                            <div>
+                                <label class="text-[11px] text-gray-400 block mb-1">Label</label>
+                                <input type="text" name="label" value="{{ p.label }}" class="w-full px-3 py-2 rounded-lg text-sm">
+                            </div>
+                            <div>
+                                <label class="text-[11px] text-gray-400 block mb-1">Change PIN (optional)</label>
+                                <input type="password" name="new_pin" minlength="4" maxlength="12" autocomplete="new-password" placeholder="New PIN" class="w-full px-3 py-2 rounded-lg text-sm">
+                            </div>
+                            <div>
+                                <label class="text-[11px] text-gray-400 block mb-1">Confirm New PIN</label>
+                                <input type="password" name="confirm_pin" minlength="4" maxlength="12" autocomplete="new-password" placeholder="Confirm PIN" class="w-full px-3 py-2 rounded-lg text-sm">
+                            </div>
+                            <button type="submit" class="btn-primary py-2 px-4 rounded-lg text-white text-sm font-semibold">
+                                Change / Save
+                            </button>
+                        </form>
+
+                        <div class="flex items-center justify-end gap-2 mt-3 pt-3 border-t border-white/10">
+                            <form method="POST" action="/admin/pins/{{ p.id }}/toggle">
+                                <button type="submit" class="px-3 py-1.5 rounded-lg text-xs font-medium {% if p.is_active %}bg-yellow-500/20 text-yellow-300 hover:bg-yellow-500/30{% else %}bg-emerald-500/20 text-emerald-300 hover:bg-emerald-500/30{% endif %}">
+                                    {% if p.is_active %}Disable PIN{% else %}Activate PIN{% endif %}
+                                </button>
+                            </form>
+                            <form method="POST" action="/admin/pins/{{ p.id }}/delete" onsubmit="return confirm('Delete {{ p.label }}?')">
+                                <button type="submit" class="px-3 py-1.5 rounded-lg bg-red-500/20 text-red-300 hover:bg-red-500/35 text-xs font-medium">Delete</button>
+                            </form>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

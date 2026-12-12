@@ -1,0 +1,60 @@
+{% macro render_product_card(product, badge_text='', badge_class='') %}
+{% set images = product.images | from_json if product.images else [] %}
+{% set img_src = images[0] if images else url_for('phone_art', product_id=product.id) %}
+{% set fallback_src = url_for('phone_art', product_id=product.id) %}
+{% set pct_off = product | discount_percent %}
+<div class="product-card glass rounded-2xl overflow-hidden flex flex-col">
+    <a href="/product/{{ product.id }}" class="flex-1 flex flex-col">
+        <div class="relative aspect-square bg-gradient-to-br from-gray-900 via-[#12121a] to-black flex items-center justify-center p-3 overflow-hidden">
+            <img src="{{ img_src }}"
+                 onerror="this.onerror=null;this.src='{{ fallback_src }}';"
+                 alt="{{ product.name }}"
+                 loading="lazy"
+                 class="w-full h-full object-contain transition-transform duration-300 hover:scale-105">
+            {% if pct_off > 0 %}
+            <span class="absolute top-3 left-3 bg-red-500/90 text-white text-[11px] font-semibold px-2.5 py-1 rounded-full shadow">
+                {{ pct_off }}% OFF
+            </span>
+            {% endif %}
+            {% if badge_text %}
+            <span class="absolute top-3 right-3 {{ badge_class }} text-white text-[11px] font-semibold px-2.5 py-1 rounded-full shadow">
+                {{ badge_text }}
+            </span>
+            {% elif product.is_latest %}
+            <span class="absolute top-3 right-3 bg-emerald-500/90 text-white text-[11px] font-semibold px-2.5 py-1 rounded-full shadow">
+                NEW
+            </span>
+            {% elif product.condition and product.condition != 'New' %}
+            <span class="absolute top-3 right-3 bg-amber-500/90 text-white text-[11px] font-semibold px-2.5 py-1 rounded-full shadow">
+                {{ product.condition }}
+            </span>
+            {% endif %}
+        </div>
+        <div class="p-4 flex-1 flex flex-col justify-between">
+            <div>
+                <div class="flex items-center justify-between gap-2 mb-1">
+                    <p class="text-indigo-400 text-xs font-semibold truncate">{{ product.brand }}</p>
+                    {% if product.stock <= 0 %}
+                    <span class="text-[10px] text-red-400 font-medium">Out of stock</span>
+                    {% endif %}
+                </div>
+                <h3 class="text-white font-semibold text-base mb-1.5 truncate">{{ product.name }}</h3>
+                <div class="flex flex-wrap gap-1.5 mb-3">
+                    {% if product.ram %}
+                    <span class="text-[11px] bg-white/10 text-gray-300 px-2 py-0.5 rounded-md">{{ product.ram }}</span>
+                    {% endif %}
+                    {% if product.storage %}
+                    <span class="text-[11px] bg-white/10 text-gray-300 px-2 py-0.5 rounded-md truncate max-w-[140px]">{{ product.storage.split(',')[0] }}</span>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="flex items-baseline gap-2 pt-2 border-t border-white/10">
+                <span class="text-white font-bold text-lg">₹{{ "{:,.0f}".format(product.selling_price) }}</span>
+                {% if product.original_price > product.selling_price %}
+                <span class="text-gray-500 text-xs line-through">₹{{ "{:,.0f}".format(product.original_price) }}</span>
+                {% endif %}
+            </div>
+        </div>
+    </a>
+</div>
+{% endmacro %}

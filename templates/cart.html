@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+
+{% block title %}Shopping Cart - iPHONE HOUSE{% endblock %}
+
+{% block content %}
+<section class="py-12 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-7xl mx-auto">
+        <h1 class="text-4xl font-bold gradient-text mb-8">Shopping Cart</h1>
+        
+        {% if cart %}
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Cart Items -->
+            <div class="lg:col-span-2">
+                <div class="glass rounded-2xl overflow-hidden">
+                    {% for item in cart %}
+                    <div class="p-6 border-b border-white/10 last:border-b-0">
+                        <div class="flex gap-4">
+                            <div class="w-24 h-24 rounded-xl bg-gradient-to-br from-gray-800 to-gray-900 flex items-center justify-center flex-shrink-0">
+                                {% if item.image %}
+                                <img src="{{ item.image }}" alt="{{ item.name }}" class="w-full h-full object-contain p-2">
+                                {% else %}
+                                <svg class="w-12 h-12 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
+                                </svg>
+                                {% endif %}
+                            </div>
+                            <div class="flex-1">
+                                <div class="flex justify-between items-start mb-2">
+                                    <div>
+                                        <p class="text-indigo-400 text-xs font-medium">{{ item.brand }}</p>
+                                        <h3 class="text-white font-semibold">{{ item.name }}</h3>
+                                        {% if item.storage or item.colour %}
+                                        <p class="text-gray-400 text-sm">
+                                            {% if item.storage %}{{ item.storage }}{% endif %}
+                                            {% if item.storage and item.colour %} / {% endif %}
+                                            {% if item.colour %}{{ item.colour }}{% endif %}
+                                        </p>
+                                        {% endif %}
+                                    </div>
+                                    <button onclick="removeFromCart({{ loop.index0 }})" class="text-gray-400 hover:text-red-400 transition-colors">
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                        </svg>
+                                    </button>
+                                </div>
+                                <div class="flex justify-between items-center">
+                                    <div class="flex items-center gap-2">
+                                        <button onclick="updateQuantity({{ loop.index0 }}, -1)" class="w-8 h-8 rounded-lg glass flex items-center justify-center text-white hover:bg-white/10">-</button>
+                                        <span class="w-8 text-center text-white">{{ item.quantity }}</span>
+                                        <button onclick="updateQuantity({{ loop.index0 }}, 1)" class="w-8 h-8 rounded-lg glass flex items-center justify-center text-white hover:bg-white/10">+</button>
+                                    </div>
+                                    <span class="text-white font-bold">₹{{ (item.price * item.quantity) | int }}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            
+            <!-- Order Summary -->
+            <div class="lg:col-span-1">
+                <div class="glass rounded-2xl p-6 sticky top-24">
+                    <h2 class="text-xl font-bold text-white mb-6">Order Summary</h2>
+                    
+                    <div class="space-y-4 mb-6">
+                        <div class="flex justify-between text-gray-400">
+                            <span>Subtotal</span>
+                            <span>₹{{ (total + discount) | int }}</span>
+                        </div>
+                        {% if discount > 0 %}
+                        <div class="flex justify-between text-green-400">
+                            <span>Discount</span>
+                            <span>-₹{{ discount | int }}</span>
+                        </div>
+                        {% endif %}
+                        <div class="border-t border-white/10 pt-4 flex justify-between text-white font-bold text-lg">
+                            <span>Total</span>
+                            <span>₹{{ total | int }}</span>
+                        </div>
+                    </div>
+                    
+                    <a href="/checkout" class="btn-primary block w-full py-4 rounded-xl text-white font-semibold text-center mb-4">
+                        Proceed to Checkout
+                    </a>
+                    
+                    <a href="/shop" class="block w-full py-4 rounded-xl border border-white/20 text-white font-semibold text-center hover:bg-white/10 transition-colors">
+                        Continue Shopping
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="text-center py-20">
+            <svg class="w-24 h-24 mx-auto text-gray-600 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path>
+            </svg>
+            <h3 class="text-xl font-semibold text-white mb-2">Your cart is empty</h3>
+            <p class="text-gray-400 mb-4">Add some products to get started</p>
+            <a href="/shop" class="btn-primary inline-block px-6 py-2 rounded-full text-white">Browse Products</a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const cartData = {{ cart | tojson }};
+
+async function removeFromCart(index) {
+    const item = cartData[index];
+    const response = await fetch('/api/cart/remove', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            product_id: item.product_id,
+            storage: item.storage,
+            colour: item.colour
+        })
+    });
+    
+    if (response.ok) {
+        location.reload();
+    }
+}
+
+async function updateQuantity(index, change) {
+    const item = cartData[index];
+    const newQuantity = item.quantity + change;
+    
+    if (newQuantity < 1) return;
+    
+    const response = await fetch('/api/cart/update', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            product_id: item.product_id,
+            quantity: newQuantity,
+            storage: item.storage,
+            colour: item.colour
+        })
+    });
+    
+    if (response.ok) {
+        location.reload();
+    }
+}
+</script>
+{% endblock %}

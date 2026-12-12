@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}{{ site.store_name }} | {{ site.store_tagline }}{% endblock %}</title>
+    <link rel="icon" type="image/svg+xml" href="{{ site.logo_image or '/static/images/iphone-house-icon.svg' }}">
+    <meta name="description" content="{{ site.footer_description }}">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #0a0a0a;
+            --bg-secondary: #1a1a1a;
+            --bg-tertiary: #2a2a2a;
+            --text-primary: #ffffff;
+            --text-secondary: #a0a0a0;
+            --accent: {{ site.accent_primary or '#6366f1' }};
+            --accent-secondary: {{ site.accent_secondary or '#8b5cf6' }};
+            --accent-hover: #818cf8;
+        }
+
+        html, body {
+            background-color: #0a0a0a !important;
+            color: #ffffff !important;
+            min-height: 100vh;
+            scroll-behavior: smooth;
+        }
+
+        .glass {
+            background: rgba(255, 255, 255, 0.045);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .glass-dark {
+            background: rgba(10, 10, 14, 0.78);
+            backdrop-filter: blur(14px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, #ffffff 0%, #a5b4fc 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .gradient-accent {
+            background: linear-gradient(135deg, var(--accent) 0%, var(--accent-secondary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent) 0%, var(--accent-secondary) 100%);
+            transition: all 0.25s ease;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 35px rgba(99, 102, 241, 0.35);
+        }
+
+        .product-card {
+            transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .product-card:hover {
+            transform: translateY(-6px);
+            border-color: rgba(129, 140, 248, 0.4);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+        }
+
+        .nav-link {
+            position: relative;
+            transition: color 0.25s ease;
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(135deg, var(--accent) 0%, var(--accent-secondary) 100%);
+            transition: width 0.25s ease;
+        }
+
+        .nav-link:hover::after {
+            width: 100%;
+        }
+
+        .scrollbar-hide::-webkit-scrollbar {
+            display: none;
+        }
+
+        .scrollbar-hide {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        input, select, textarea {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            color: white;
+            transition: all 0.25s ease;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+        }
+
+        input::placeholder, textarea::placeholder {
+            color: rgba(255, 255, 255, 0.4);
+        }
+
+        select option {
+            background: #141418;
+            color: white;
+        }
+
+        .animate-fade-in {
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .animate-slide-up {
+            animation: slideUp 0.5s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .dropdown-panel {
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(8px);
+            transition: all 0.2s ease;
+        }
+
+        .dropdown-group:hover .dropdown-panel {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+    <!-- Navigation -->
+    <nav class="fixed top-0 left-0 right-0 z-50 glass-dark">
+        {% if site.show_announcement == 'true' and site.announcement_bar %}
+        <div class="text-center text-xs sm:text-sm py-1.5 px-4 font-medium text-white" style="background: linear-gradient(90deg, var(--accent), var(--accent-secondary));">
+            {{ site.announcement_bar }}
+        </div>
+        {% endif %}
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <!-- Logo -->
+                <a href="/" class="flex items-center group">
+                    {% if site.logo_image %}
+                    <img src="{{ site.logo_image }}" alt="{{ site.store_name }}" class="h-11 w-auto object-contain">
+                    {% else %}
+                    <div class="flex flex-col items-center leading-none py-1">
+                        <svg viewBox="0 0 180 34" class="h-5 sm:h-6 w-auto" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                            <path d="M88 18 C87 9, 94 3, 104 1 C105 10, 98 16, 88 18 Z" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M12 31 C40 13, 66 17, 90 23 C114 17, 140 13, 168 31" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                        <span class="text-sm sm:text-base font-extrabold tracking-wide text-white uppercase leading-none mt-0.5">{{ site.store_name }}</span>
+                        <span class="text-[8px] sm:text-[9px] text-gray-300 tracking-[0.16em] uppercase mt-0.5">{{ site.store_tagline }}</span>
+                    </div>
+                    {% endif %}
+                </a>
+
+                <!-- Desktop Navigation -->
+                <div class="hidden md:flex items-center space-x-7">
+                    <a href="/" class="nav-link text-sm font-medium text-white hover:text-indigo-400">Home</a>
+                    <a href="/shop" class="nav-link text-sm font-medium text-white hover:text-indigo-400">Shop All</a>
+                    <a href="/shop?brand=Apple+iPhone" class="nav-link text-sm font-medium text-white hover:text-indigo-400">🍎 iPhone</a>
+
+                    <!-- All Brands Dropdown -->
+                    <div class="relative dropdown-group">
+                        <a href="/#brands-section" class="nav-link text-sm font-medium text-white hover:text-indigo-400 inline-flex items-center gap-1 py-2">
+                            Brands
+                            <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                            </svg>
+                        </a>
+                        <div class="dropdown-panel absolute left-0 top-full w-72 rounded-2xl p-3 bg-[#121218]/95 backdrop-blur-xl border border-white/15 shadow-2xl grid grid-cols-2 gap-1.5">
+                            {% for b in nav_brands %}
+                            <a href="/shop?brand={{ b.name | urlencode }}" class="flex items-center gap-2 px-3 py-2 rounded-xl text-xs text-gray-200 hover:bg-white/10 hover:text-white transition-colors">
+                                <span>{{ b.emoji }}</span>
+                                <span class="truncate">{{ b.display_name }}</span>
+                            </a>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <a href="/admin" class="nav-link text-sm font-medium inline-flex items-center gap-1.5 text-white hover:text-indigo-400">
+                        <span>{% if admin_authenticated %}🔓{% else %}🔒{% endif %}</span>
+                        <span>Admin</span>
+                    </a>
+                </div>
+
+                <!-- Right Actions -->
+                <div class="flex items-center space-x-3">
+                    <a href="/cart" class="relative p-2 rounded-xl hover:bg-white/10 text-white hover:text-indigo-400 transition-colors" title="Shopping Cart">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                        </svg>
+                        <span id="cart-badge" class="absolute -top-1 -right-1 w-5 h-5 bg-indigo-500 rounded-full text-xs flex items-center justify-center font-semibold {% if not cart_count or cart_count == 0 %}hidden{% endif %}">
+                            {{ cart_count or 0 }}
+                        </span>
+                    </a>
+
+                    <button id="mobile-menu-btn" class="md:hidden p-2 rounded-xl hover:bg-white/10 text-white" aria-label="Menu">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden bg-[#0e0e13]/95 backdrop-blur-xl border-t border-white/10 max-h-[80vh] overflow-y-auto">
+            <div class="px-4 py-4 space-y-2">
+                <a href="/" class="block text-white hover:text-indigo-400 py-2 px-3 rounded-xl hover:bg-white/5">Home</a>
+                <a href="/shop" class="block text-white hover:text-indigo-400 py-2 px-3 rounded-xl hover:bg-white/5">Shop All Phones</a>
+                <a href="/shop?brand=Apple+iPhone" class="block text-white hover:text-indigo-400 py-2 px-3 rounded-xl hover:bg-white/5">🍎 Apple iPhone</a>
+                <a href="/admin" class="block text-white hover:text-indigo-400 py-2 px-3 rounded-xl hover:bg-white/5">{% if admin_authenticated %}🔓{% else %}🔒{% endif %} Admin Panel</a>
+                <div class="pt-2 border-t border-white/10">
+                    <p class="text-xs text-gray-400 px-3 mb-2 uppercase tracking-wider">All Brands</p>
+                    <div class="grid grid-cols-2 gap-1.5">
+                        {% for b in nav_brands %}
+                        <a href="/shop?brand={{ b.name | urlencode }}" class="text-xs text-gray-300 hover:text-white py-1.5 px-3 rounded-lg bg-white/5">
+                            {{ b.emoji }} {{ b.display_name }}
+                        </a>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="flex-1 {% if site.show_announcement == 'true' and site.announcement_bar %}pt-24{% else %}pt-16{% endif %}">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 space-y-2">
+            {% for category, message in messages %}
+            <div class="rounded-xl px-4 py-3 text-sm font-medium flex items-center justify-between border {% if category == 'error' %}bg-red-500/15 border-red-500/40 text-red-300{% else %}bg-green-500/15 border-green-500/40 text-green-300{% endif %}">
+                <span>{{ message }}</span>
+                <button onclick="this.parentElement.remove()" class="text-white/60 hover:text-white ml-4">✕</button>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="glass-dark border-t border-white/10 mt-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div class="col-span-1 md:col-span-2">
+                    <div class="flex items-center space-x-4 mb-4">
+                        {% if site.logo_image %}
+                        <img src="{{ site.logo_image }}" alt="{{ site.store_name }}" class="h-12 w-auto object-contain">
+                        {% else %}
+                        <div class="flex flex-col items-center leading-none">
+                            <svg viewBox="0 0 180 34" class="h-6 w-auto" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                <path d="M88 18 C87 9, 94 3, 104 1 C105 10, 98 16, 88 18 Z" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+                                <path d="M12 31 C40 13, 66 17, 90 23 C114 17, 140 13, 168 31" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                            <h3 class="text-base font-extrabold tracking-wide text-white uppercase leading-none mt-0.5">{{ site.store_name }}</h3>
+                            <p class="text-[9px] text-gray-400 tracking-[0.15em] uppercase mt-0.5">{{ site.store_tagline }} • {{ site.store_location }}</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                    <p class="text-gray-400 text-sm max-w-md leading-relaxed">
+                        {{ site.footer_description }}
+                    </p>
+                </div>
+
+                <div>
+                    <h4 class="text-white font-semibold mb-4">Popular Brands</h4>
+                    <ul class="space-y-2">
+                        <li><a href="/" class="text-gray-400 hover:text-indigo-400 text-sm transition-colors">Home</a></li>
+                        <li><a href="/shop" class="text-gray-400 hover:text-indigo-400 text-sm transition-colors">Shop All Phones</a></li>
+                        {% for b in nav_brands[:5] %}
+                        <li><a href="/shop?brand={{ b.name | urlencode }}" class="text-gray-400 hover:text-indigo-400 text-sm transition-colors">{{ b.emoji }} {{ b.display_name }}</a></li>
+                        {% endfor %}
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="text-white font-semibold mb-4">Contact Us</h4>
+                    <ul class="space-y-3">
+                        {% if site.contact_1_phone %}
+                        <li class="text-gray-400 text-sm">
+                            <span class="block text-white font-medium">{{ site.contact_1_name }}</span>
+                            <a href="https://wa.me/{{ site.contact_1_phone }}" target="_blank" class="hover:text-indigo-400">{{ site.contact_1_display or site.contact_1_phone }}</a>
+                        </li>
+                        {% endif %}
+                        {% if site.contact_2_phone %}
+                        <li class="text-gray-400 text-sm">
+                            <span class="block text-white font-medium">{{ site.contact_2_name }}</span>
+                            <a href="https://wa.me/{{ site.contact_2_phone }}" target="_blank" class="hover:text-indigo-400">{{ site.contact_2_display or site.contact_2_phone }}</a>
+                        </li>
+                        {% endif %}
+                        <li class="pt-1">
+                            <a href="/admin" class="text-xs text-gray-500 hover:text-indigo-400 transition-colors">Admin Panel →</a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="border-t border-white/10 mt-8 pt-8 text-center">
+                <p class="text-gray-500 text-sm">{{ site.footer_copyright }}</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        document.getElementById('mobile-menu-btn').addEventListener('click', function() {
+            document.getElementById('mobile-menu').classList.toggle('hidden');
+        });
+    </script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

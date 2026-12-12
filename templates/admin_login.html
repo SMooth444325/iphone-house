@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+
+{% block title %}Admin PIN Lock - {{ site.store_name }}{% endblock %}
+
+{% block content %}
+<section class="min-h-[80vh] flex items-center justify-center px-4 py-16 relative overflow-hidden">
+    <div class="absolute top-1/4 left-1/3 w-80 h-80 bg-indigo-500/15 rounded-full blur-3xl pointer-events-none"></div>
+    <div class="absolute bottom-1/4 right-1/3 w-80 h-80 bg-purple-500/15 rounded-full blur-3xl pointer-events-none"></div>
+
+    <div class="relative z-10 w-full max-w-md glass rounded-3xl p-8 border border-white/15 shadow-2xl">
+        <div class="text-center mb-8">
+            <div class="flex flex-col items-center mb-4">
+                <svg viewBox="0 0 180 34" class="h-8 w-auto mb-1" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M88 18 C87 9, 94 3, 104 1 C105 10, 98 16, 88 18 Z" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M12 31 C40 13, 66 17, 90 23 C114 17, 140 13, 168 31" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <span class="text-lg font-extrabold tracking-wider text-white uppercase">{{ site.store_name }}</span>
+                <span class="text-[10px] text-gray-400 tracking-[0.2em] uppercase">{{ site.store_tagline }}</span>
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-bold gradient-text mb-2">Admin Panel Locked</h1>
+            <p class="text-gray-400 text-sm">Enter an authorized Admin PIN to manage {{ site.store_name }}</p>
+        </div>
+
+        <form method="POST" action="{{ url_for('admin_login', next=request.args.get('next', '')) }}" class="space-y-5">
+            <div>
+                <label for="pin-input" class="block text-sm font-medium text-gray-300 mb-2">Admin PIN</label>
+                <div class="relative">
+                    <input type="password"
+                           id="pin-input"
+                           name="pin"
+                           required
+                           autofocus
+                           autocomplete="off"
+                           inputmode="numeric"
+                           minlength="4"
+                           maxlength="12"
+                           placeholder="Enter PIN"
+                           class="w-full px-4 py-3.5 pr-12 rounded-xl text-center text-xl tracking-[0.35em] font-semibold">
+                    <button type="button" onclick="togglePinVisibility()" class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white text-sm px-2 py-1">
+                        👁️
+                    </button>
+                </div>
+            </div>
+
+            <!-- Quick Touch Keypad -->
+            <div class="grid grid-cols-3 gap-2.5 pt-1">
+                {% for d in ['1','2','3','4','5','6','7','8','9'] %}
+                <button type="button" onclick="appendDigit('{{ d }}')" class="glass py-3 rounded-xl text-white font-semibold hover:bg-white/10 active:scale-95 transition-all">{{ d }}</button>
+                {% endfor %}
+                <button type="button" onclick="clearPin()" class="glass py-3 rounded-xl text-red-400 text-sm font-semibold hover:bg-red-500/10 transition-all">Clear</button>
+                <button type="button" onclick="appendDigit('0')" class="glass py-3 rounded-xl text-white font-semibold hover:bg-white/10 active:scale-95 transition-all">0</button>
+                <button type="button" onclick="backspacePin()" class="glass py-3 rounded-xl text-gray-300 text-sm font-semibold hover:bg-white/10 transition-all">⌫</button>
+            </div>
+
+            <button type="submit" class="btn-primary w-full py-4 rounded-xl text-white font-semibold text-base shadow-lg">
+                Unlock Admin Panel →
+            </button>
+        </form>
+
+        <div class="mt-6 pt-5 border-t border-white/10 text-center">
+            <a href="/" class="text-xs text-gray-400 hover:text-indigo-400 transition-colors">← Back to {{ site.store_name }} Storefront</a>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const pinInput = document.getElementById('pin-input');
+
+function appendDigit(d) {
+    if (pinInput.value.length < 12) {
+        pinInput.value += d;
+    }
+    pinInput.focus();
+}
+
+function backspacePin() {
+    pinInput.value = pinInput.value.slice(0, -1);
+    pinInput.focus();
+}
+
+function clearPin() {
+    pinInput.value = '';
+    pinInput.focus();
+}
+
+function togglePinVisibility() {
+    pinInput.type = pinInput.type === 'password' ? 'text' : 'password';
+}
+</script>
+{% endblock %}

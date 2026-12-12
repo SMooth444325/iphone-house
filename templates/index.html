@@ -1,0 +1,316 @@
+{% extends "base.html" %}
+{% from "_product_card.html" import render_product_card %}
+
+{% block title %}{{ site.store_name }} | {{ site.store_tagline }}{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="relative min-h-[82vh] flex items-center justify-center overflow-hidden py-16">
+    <div class="absolute inset-0 bg-gradient-to-br from-black via-[#0f1020] to-black"></div>
+    <div class="absolute top-1/4 left-1/4 w-96 h-96 bg-indigo-500/15 rounded-full blur-3xl"></div>
+    <div class="absolute bottom-1/4 right-1/4 w-96 h-96 bg-purple-500/15 rounded-full blur-3xl"></div>
+
+    <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+        <div class="animate-slide-up">
+            {% if site.hero_badge %}
+            <span class="inline-block px-4 py-1.5 rounded-full glass text-xs sm:text-sm font-semibold text-indigo-300 tracking-wider mb-6">
+                {{ site.hero_badge }}
+            </span>
+            {% endif %}
+            <h1 class="text-4xl sm:text-6xl lg:text-7xl font-extrabold gradient-text mb-6 leading-tight">
+                {{ site.hero_title }}
+            </h1>
+            <p class="text-lg sm:text-2xl text-gray-400 mb-10 max-w-3xl mx-auto">
+                {{ site.hero_subtitle }}
+            </p>
+            <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                <a href="/shop" class="btn-primary px-8 py-4 rounded-full text-white font-semibold text-lg">
+                    {{ site.hero_btn_primary or 'Shop All Brands' }}
+                </a>
+                <a href="#iphone-section" class="px-8 py-4 rounded-full border border-white/20 text-white font-semibold text-lg hover:bg-white/10 transition-all">
+                    🍎 {{ site.hero_btn_secondary or 'View iPhone Collection' }}
+                </a>
+            </div>
+        </div>
+
+        <!-- Quick Brand Jump Bar -->
+        <div class="mt-14 max-w-5xl mx-auto">
+            <p class="text-xs uppercase tracking-widest text-gray-500 mb-3">Jump Directly to Brand Section</p>
+            <div class="flex flex-wrap justify-center gap-2">
+                {% for item in brand_cards %}
+                <a href="{% if item.brand.name == 'Apple iPhone' %}#iphone-section{% else %}#brand-{{ item.brand.slug }}{% endif %}"
+                   class="glass px-3.5 py-2 rounded-full text-xs sm:text-sm text-gray-200 hover:text-white hover:bg-white/10 transition-all inline-flex items-center gap-1.5">
+                    <span>{{ item.brand.emoji }}</span>
+                    <span>{{ item.brand.display_name }}</span>
+                    <span class="text-[11px] text-indigo-400 font-semibold">({{ item.count }})</span>
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Dedicated Apple iPhone Section (iPhone 11 to Latest) -->
+{% if site.show_iphone_section == 'true' %}
+<section id="iphone-section" class="py-16 px-4 sm:px-6 lg:px-8 border-t border-white/5 bg-gradient-to-b from-indigo-950/20 via-transparent to-transparent">
+    <div class="max-w-7xl mx-auto">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+            <div>
+                <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/20 text-indigo-300 text-xs font-semibold mb-3">
+                    🍎 DEDICATED iPHONE STORE
+                </span>
+                <h2 class="text-3xl sm:text-4xl font-bold gradient-text">{{ site.iphone_section_title }}</h2>
+                <p class="text-gray-400 mt-1">{{ site.iphone_section_subtitle }}</p>
+            </div>
+            <a href="/shop?brand=Apple+iPhone" class="px-5 py-2.5 rounded-full border border-white/20 text-sm text-white hover:bg-white/10 transition-all self-start md:self-auto">
+                View All {{ iphone_products | length }} iPhones →
+            </a>
+        </div>
+
+        <!-- iPhone Series Filter Tabs (11 to 16) -->
+        <div class="flex flex-wrap gap-2 mb-8" id="iphone-series-tabs">
+            <button type="button" onclick="filterIphoneSeries('all', this)" class="iphone-tab px-4 py-2 rounded-full text-sm font-semibold btn-primary text-white">
+                All Models ({{ iphone_products | length }})
+            </button>
+            {% for series in ['iPhone 16 Series', 'iPhone 15 Series', 'iPhone 14 Series', 'iPhone 13 Series', 'iPhone 12 Series', 'iPhone 11 Series'] %}
+            <button type="button" onclick="filterIphoneSeries('{{ series }}', this)" class="iphone-tab px-4 py-2 rounded-full text-sm font-medium glass text-gray-300 hover:text-white hover:bg-white/10 transition-all">
+                {{ series.replace(' Series', '') }} Series
+            </button>
+            {% endfor %}
+        </div>
+
+        <div id="iphone-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {% for product in iphone_products %}
+            <div class="iphone-card-item" data-series="{{ product.category }}">
+                {{ render_product_card(product) }}
+            </div>
+            {% else %}
+            <div class="col-span-full glass rounded-2xl p-10 text-center">
+                <p class="text-gray-400">No iPhone models added yet.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- All Mobile Brands Directory -->
+<section id="brands-section" class="py-16 px-4 sm:px-6 lg:px-8 border-t border-white/5">
+    <div class="max-w-7xl mx-auto">
+        <div class="text-center mb-10">
+            <h2 class="text-3xl sm:text-4xl font-bold gradient-text mb-3">{{ site.brands_section_title }}</h2>
+            <p class="text-gray-400 max-w-2xl mx-auto">{{ site.brands_section_subtitle }}</p>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 gap-4">
+            {% for item in brand_cards %}
+            {% set b = item.brand %}
+            <a href="/shop?brand={{ b.name | urlencode }}"
+               class="glass rounded-2xl p-5 hover:bg-white/10 transition-all group flex items-center gap-4 border border-white/10 hover:border-indigo-500/40">
+                <div class="w-12 h-12 rounded-xl flex items-center justify-center text-2xl flex-shrink-0" style="background: {{ b.accent_color }}22; border: 1px solid {{ b.accent_color }}55;">
+                    {{ b.emoji }}
+                </div>
+                <div class="min-w-0 flex-1">
+                    <h3 class="text-white font-semibold group-hover:text-indigo-400 transition-colors truncate">{{ b.display_name }}</h3>
+                    <p class="text-xs text-gray-400 truncate">{{ item.count }} Models</p>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Separate Section for Every Brand -->
+{% if site.show_brand_sections == 'true' %}
+<div id="brand-sections-wrapper">
+    {% for sec in brand_sections %}
+    {% set b = sec.brand %}
+    <section id="brand-{{ b.slug }}" class="py-14 px-4 sm:px-6 lg:px-8 border-t border-white/5 {% if loop.index is odd %}bg-gradient-to-b from-white/[0.02] to-transparent{% endif %}">
+        <div class="max-w-7xl mx-auto">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+                <div class="flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-2xl flex items-center justify-center text-2xl flex-shrink-0" style="background: {{ b.accent_color }}22; border: 1px solid {{ b.accent_color }}55;">
+                        {{ b.emoji }}
+                    </div>
+                    <div>
+                        <h2 class="text-2xl sm:text-3xl font-bold text-white">{{ b.display_name }}</h2>
+                        <p class="text-sm text-gray-400">{{ b.tagline or ('Explore all ' ~ b.display_name ~ ' smartphones') }}</p>
+                    </div>
+                </div>
+                <a href="/shop?brand={{ b.name | urlencode }}" class="px-5 py-2.5 rounded-full glass text-sm text-white hover:bg-white/10 transition-all self-start sm:self-auto">
+                    View All {{ sec.total_count }} {{ b.display_name }} →
+                </a>
+            </div>
+
+            {% if sec.products %}
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                {% for product in sec.products %}
+                {{ render_product_card(product) }}
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="glass rounded-2xl p-8 text-center">
+                <p class="text-gray-400 text-sm">New {{ b.display_name }} models coming soon! Contact us on WhatsApp or add models via Admin Panel.</p>
+            </div>
+            {% endif %}
+        </div>
+    </section>
+    {% endfor %}
+</div>
+{% endif %}
+
+<!-- Featured Products -->
+{% if site.show_featured_section == 'true' and featured_products %}
+<section class="py-16 px-4 sm:px-6 lg:px-8 border-t border-white/5">
+    <div class="max-w-7xl mx-auto">
+        <div class="text-center mb-10">
+            <h2 class="text-3xl sm:text-4xl font-bold gradient-text mb-3">{{ site.featured_section_title }}</h2>
+            <p class="text-gray-400 max-w-2xl mx-auto">{{ site.featured_section_subtitle }}</p>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {% for product in featured_products %}
+            {{ render_product_card(product) }}
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Latest Smartphones -->
+{% if site.show_latest_section == 'true' and latest_products %}
+<section class="py-16 px-4 sm:px-6 lg:px-8 border-t border-white/5 bg-gradient-to-b from-transparent via-gray-900/40 to-transparent">
+    <div class="max-w-7xl mx-auto">
+        <div class="text-center mb-10">
+            <h2 class="text-3xl sm:text-4xl font-bold gradient-text mb-3">{{ site.latest_section_title }}</h2>
+            <p class="text-gray-400 max-w-2xl mx-auto">{{ site.latest_section_subtitle }}</p>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {% for product in latest_products %}
+            {{ render_product_card(product, 'NEW', 'bg-emerald-500/90') }}
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Best Sellers -->
+{% if site.show_bestseller_section == 'true' and best_sellers %}
+<section class="py-16 px-4 sm:px-6 lg:px-8 border-t border-white/5">
+    <div class="max-w-7xl mx-auto">
+        <div class="text-center mb-10">
+            <h2 class="text-3xl sm:text-4xl font-bold gradient-text mb-3">{{ site.bestseller_section_title }}</h2>
+            <p class="text-gray-400 max-w-2xl mx-auto">{{ site.bestseller_section_subtitle }}</p>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {% for product in best_sellers %}
+            {{ render_product_card(product, '🔥 HOT', 'bg-amber-500/90') }}
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Why Choose Us -->
+{% if site.show_why_section == 'true' %}
+<section class="py-16 px-4 sm:px-6 lg:px-8 border-t border-white/5">
+    <div class="max-w-7xl mx-auto">
+        <div class="text-center mb-12">
+            <h2 class="text-3xl sm:text-4xl font-bold gradient-text mb-3">{{ site.why_section_title }}</h2>
+            <p class="text-gray-400 max-w-2xl mx-auto">{{ site.why_section_subtitle }}</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div class="glass rounded-2xl p-8 text-center">
+                <div class="w-16 h-16 mx-auto mb-4 rounded-full btn-primary flex items-center justify-center text-2xl">🛡️</div>
+                <h3 class="text-white font-semibold text-xl mb-2">{{ site.why_1_title }}</h3>
+                <p class="text-gray-400">{{ site.why_1_desc }}</p>
+            </div>
+            <div class="glass rounded-2xl p-8 text-center">
+                <div class="w-16 h-16 mx-auto mb-4 rounded-full btn-primary flex items-center justify-center text-2xl">💰</div>
+                <h3 class="text-white font-semibold text-xl mb-2">{{ site.why_2_title }}</h3>
+                <p class="text-gray-400">{{ site.why_2_desc }}</p>
+            </div>
+            <div class="glass rounded-2xl p-8 text-center">
+                <div class="w-16 h-16 mx-auto mb-4 rounded-full btn-primary flex items-center justify-center text-2xl">💬</div>
+                <h3 class="text-white font-semibold text-xl mb-2">{{ site.why_3_title }}</h3>
+                <p class="text-gray-400">{{ site.why_3_desc }}</p>
+            </div>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Customer Reviews -->
+{% if site.show_reviews_section == 'true' and reviews %}
+<section class="py-16 px-4 sm:px-6 lg:px-8 border-t border-white/5 bg-gradient-to-b from-transparent via-gray-900/40 to-transparent">
+    <div class="max-w-7xl mx-auto">
+        <div class="text-center mb-12">
+            <h2 class="text-3xl sm:text-4xl font-bold gradient-text mb-3">{{ site.reviews_section_title }}</h2>
+            <p class="text-gray-400 max-w-2xl mx-auto">{{ site.reviews_section_subtitle }}</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            {% for rev in reviews %}
+            <div class="glass rounded-2xl p-6">
+                <div class="flex items-center mb-4">
+                    <div class="w-12 h-12 rounded-full btn-primary flex items-center justify-center text-white font-bold">
+                        {{ rev.initials }}
+                    </div>
+                    <div class="ml-3">
+                        <h4 class="text-white font-semibold">{{ rev.customer_name }}</h4>
+                        <div class="text-yellow-400 text-sm">{% for _ in range(rev.rating) %}★{% endfor %}</div>
+                    </div>
+                </div>
+                <p class="text-gray-400 text-sm leading-relaxed">"{{ rev.comment }}"</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Contact Section -->
+{% if site.show_contact_section == 'true' %}
+<section class="py-16 px-4 sm:px-6 lg:px-8 border-t border-white/5">
+    <div class="max-w-4xl mx-auto text-center">
+        <h2 class="text-3xl sm:text-4xl font-bold gradient-text mb-3">{{ site.contact_section_title }}</h2>
+        <p class="text-gray-400 mb-8">{{ site.contact_section_subtitle }}</p>
+
+        <div class="flex flex-col sm:flex-row gap-4 justify-center">
+            {% if site.contact_1_phone %}
+            <a href="https://wa.me/{{ site.contact_1_phone }}" target="_blank" class="btn-primary px-8 py-4 rounded-full text-white font-semibold inline-flex items-center justify-center gap-2">
+                💬 WhatsApp {{ site.contact_1_name }}
+            </a>
+            {% endif %}
+            {% if site.contact_2_phone %}
+            <a href="https://wa.me/{{ site.contact_2_phone }}" target="_blank" class="btn-primary px-8 py-4 rounded-full text-white font-semibold inline-flex items-center justify-center gap-2">
+                💬 WhatsApp {{ site.contact_2_name }}
+            </a>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+function filterIphoneSeries(series, btn) {
+    document.querySelectorAll('.iphone-tab').forEach(tab => {
+        tab.classList.remove('btn-primary', 'text-white', 'font-semibold');
+        tab.classList.add('glass', 'text-gray-300', 'font-medium');
+    });
+    btn.classList.remove('glass', 'text-gray-300', 'font-medium');
+    btn.classList.add('btn-primary', 'text-white', 'font-semibold');
+
+    document.querySelectorAll('.iphone-card-item').forEach(card => {
+        const cardSeries = card.getAttribute('data-series') || '';
+        if (series === 'all' || cardSeries === series) {
+            card.classList.remove('hidden');
+        } else {
+            card.classList.add('hidden');
+        }
+    });
+}
+</script>
+{% endblock %}

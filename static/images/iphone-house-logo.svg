@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 110" width="260" height="110" fill="none">
+  <!-- Tilted Apple Leaf -->
+  <path d="M126 42 C125 24, 138 10, 156 6 C157 24, 145 38, 126 42 Z"
+        stroke="#ffffff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Apple Top Double-Arch -->
+  <path d="M24 64 C56 36, 96 42, 130 51 C164 42, 204 36, 236 64"
+        stroke="#ffffff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Brand Text -->
+  <text x="130" y="84" text-anchor="middle" fill="#ffffff" font-family="Inter,Arial,sans-serif" font-size="25" font-weight="800" letter-spacing="0.8">IPHONE HOUSE</text>
+  <text x="130" y="102" text-anchor="middle" fill="#e5e7eb" font-family="Inter,Arial,sans-serif" font-size="11" font-weight="500" letter-spacing="1.6">BUY | MOBILE | SELL</text>
+</svg>

@@ -1,0 +1,247 @@
+{% extends "base.html" %}
+{% from "_product_card.html" import render_product_card %}
+
+{% block title %}{{ product.name }} - {{ site.store_name }}{% endblock %}
+
+{% block content %}
+{% set images = product.images | from_json if product.images else [] %}
+{% set fallback_src = url_for('phone_art', product_id=product.id) %}
+{% set primary_img = images[0] if images else fallback_src %}
+{% set pct_off = product | discount_percent %}
+{% set storage_opts = product.storage | split_csv %}
+{% set colour_opts = product.colour | split_csv %}
+
+<!-- Breadcrumb -->
+<section class="py-4 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-7xl mx-auto">
+        <nav class="flex flex-wrap items-center gap-2 text-sm text-gray-400">
+            <a href="/" class="hover:text-white">Home</a>
+            <span>/</span>
+            <a href="/shop?brand={{ product.brand | urlencode }}" class="hover:text-white">{{ product.brand }}</a>
+            <span>/</span>
+            <span class="text-white">{{ product.name }}</span>
+        </nav>
+    </div>
+</section>
+
+<!-- Product Detail -->
+<section class="py-6 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-7xl mx-auto">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-10">
+            <!-- Product Images -->
+            <div>
+                <div class="glass rounded-2xl overflow-hidden mb-4">
+                    <div id="main-image" class="aspect-square bg-gradient-to-br from-gray-900 via-[#12121a] to-black flex items-center justify-center p-6">
+                        <img src="{{ primary_img }}"
+                             onerror="this.onerror=null;this.src='{{ fallback_src }}';"
+                             alt="{{ product.name }}"
+                             class="w-full h-full object-contain transition-all"
+                             id="main-img">
+                    </div>
+                    {% if images | length > 1 %}
+                    <div class="flex gap-2 p-4 overflow-x-auto scrollbar-hide border-t border-white/10">
+                        {% for img in images %}
+                        <button type="button" onclick="changeImage('{{ img }}')"
+                                class="flex-shrink-0 w-20 h-20 rounded-xl bg-gray-900 overflow-hidden border-2 border-transparent hover:border-indigo-500 transition-colors">
+                            <img src="{{ img }}" onerror="this.onerror=null;this.src='{{ fallback_src }}';" alt="Thumbnail" class="w-full h-full object-contain">
+                        </button>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+
+                {% if product.is_demo %}
+                <div class="bg-yellow-500/10 border border-yellow-500/30 rounded-xl p-4 text-center">
+                    <p class="text-yellow-400 text-sm">⚠️ This is marked as a sample listing. Contact us for live availability.</p>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Product Info -->
+            <div>
+                <div class="flex items-center gap-2 mb-2">
+                    <span class="px-3 py-1 rounded-full bg-indigo-500/20 text-indigo-300 text-xs font-semibold">{{ product.brand }}</span>
+                    {% if product.category %}
+                    <span class="px-3 py-1 rounded-full bg-white/10 text-gray-300 text-xs">{{ product.category }}</span>
+                    {% endif %}
+                </div>
+
+                <h1 class="text-3xl sm:text-4xl font-bold text-white mb-4">{{ product.name }}</h1>
+
+                <!-- Price -->
+                <div class="flex flex-wrap items-center gap-4 mb-5">
+                    <span class="text-3xl sm:text-4xl font-bold text-white">₹{{ "{:,.0f}".format(product.selling_price) }}</span>
+                    {% if product.original_price > product.selling_price %}
+                    <span class="text-xl text-gray-500 line-through">₹{{ "{:,.0f}".format(product.original_price) }}</span>
+                    {% endif %}
+                    {% if pct_off > 0 %}
+                    <span class="bg-red-500 text-white text-xs font-bold px-3 py-1 rounded-full">{{ pct_off }}% OFF</span>
+                    {% endif %}
+                </div>
+
+                <!-- Stock Status -->
+                <div class="mb-6">
+                    {% if product.stock > 0 %}
+                    <span class="inline-flex items-center gap-2 text-emerald-400 text-sm font-medium">
+                        <span class="w-2.5 h-2.5 bg-emerald-400 rounded-full"></span>
+                        In Stock ({{ product.stock }} available)
+                    </span>
+                    {% else %}
+                    <span class="inline-flex items-center gap-2 text-red-400 text-sm font-medium">
+                        <span class="w-2.5 h-2.5 bg-red-400 rounded-full"></span>
+                        Currently Out of Stock
+                    </span>
+                    {% endif %}
+                </div>
+
+                <p class="text-gray-300 mb-6 leading-relaxed">{{ product.description }}</p>
+
+                <!-- Specifications -->
+                <div class="glass rounded-2xl p-5 mb-6">
+                    <h3 class="text-white font-semibold mb-3">Key Specifications</h3>
+                    <div class="grid grid-cols-2 gap-3 text-sm">
+                        {% if product.ram %}
+                        <div><span class="text-gray-400">RAM:</span> <span class="text-white ml-1">{{ product.ram }}</span></div>
+                        {% endif %}
+                        {% if product.storage %}
+                        <div><span class="text-gray-400">Storage:</span> <span class="text-white ml-1">{{ product.storage }}</span></div>
+                        {% endif %}
+                        {% if product.colour %}
+                        <div class="col-span-2"><span class="text-gray-400">Colours:</span> <span class="text-white ml-1">{{ product.colour }}</span></div>
+                        {% endif %}
+                        <div><span class="text-gray-400">Condition:</span> <span class="text-white ml-1">{{ product.condition }}</span></div>
+                        {% if product.warranty %}
+                        <div><span class="text-gray-400">Warranty:</span> <span class="text-white ml-1">{{ product.warranty }}</span></div>
+                        {% endif %}
+                    </div>
+                    {% if product.specifications %}
+                    <p class="text-gray-400 text-sm whitespace-pre-line mt-4 pt-4 border-t border-white/10">{{ product.specifications }}</p>
+                    {% endif %}
+                </div>
+
+                <!-- Variant Selection -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+                    <div>
+                        <label class="text-white text-sm font-medium mb-2 block">Storage Variant</label>
+                        <select id="storage-select" class="w-full px-4 py-3 rounded-xl text-sm">
+                            {% if storage_opts %}
+                                {% for opt in storage_opts %}
+                                <option value="{{ opt }}">{{ opt }}</option>
+                                {% endfor %}
+                            {% else %}
+                                <option value="Standard">Standard</option>
+                            {% endif %}
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="text-white text-sm font-medium mb-2 block">Colour</label>
+                        <select id="colour-select" class="w-full px-4 py-3 rounded-xl text-sm">
+                            {% if colour_opts %}
+                                {% for opt in colour_opts %}
+                                <option value="{{ opt }}">{{ opt }}</option>
+                                {% endfor %}
+                            {% else %}
+                                <option value="As Shown">As Shown</option>
+                            {% endif %}
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Quantity -->
+                <div class="mb-6">
+                    <label class="text-white text-sm font-medium mb-2 block">Quantity</label>
+                    <div class="flex items-center gap-3">
+                        <button type="button" onclick="decrementQty()" class="w-11 h-11 rounded-xl glass flex items-center justify-center text-white hover:bg-white/10">-</button>
+                        <input type="number" id="quantity" value="1" min="1" max="{{ [product.stock, 1] | max }}" class="w-20 px-3 py-2.5 rounded-xl text-center">
+                        <button type="button" onclick="incrementQty()" class="w-11 h-11 rounded-xl glass flex items-center justify-center text-white hover:bg-white/10">+</button>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="flex flex-col sm:flex-row gap-4">
+                    <button type="button" onclick="addToCart()" class="btn-primary flex-1 py-4 rounded-xl text-white font-semibold flex items-center justify-center gap-2">
+                        🛒 Add to Cart
+                    </button>
+                    <a href="https://wa.me/{{ site.contact_1_phone }}?text={{ ('Hi, I am interested in ' ~ product.name ~ ' (₹' ~ (product.selling_price | int) ~ ')') | urlencode }}"
+                       target="_blank"
+                       class="flex-1 py-4 rounded-xl border border-green-500/60 text-green-400 font-semibold flex items-center justify-center gap-2 hover:bg-green-500/10 transition-colors">
+                        💬 WhatsApp Enquiry
+                    </a>
+                </div>
+                <div id="cart-toast" class="hidden mt-4 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 px-4 py-3 text-sm flex items-center justify-between">
+                    <span>✓ Added to cart!</span>
+                    <a href="/cart" class="underline font-semibold text-white">View Cart →</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Related Products -->
+{% if related_products %}
+<section class="py-12 px-4 sm:px-6 lg:px-8 border-t border-white/5">
+    <div class="max-w-7xl mx-auto">
+        <h2 class="text-2xl font-bold gradient-text mb-8">More from {{ product.brand }}</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {% for rp in related_products %}
+            {{ render_product_card(rp) }}
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+const maxStock = {{ [product.stock, 1] | max }};
+
+function changeImage(src) {
+    document.getElementById('main-img').src = src;
+}
+
+function incrementQty() {
+    const input = document.getElementById('quantity');
+    if (parseInt(input.value) < maxStock) {
+        input.value = parseInt(input.value) + 1;
+    }
+}
+
+function decrementQty() {
+    const input = document.getElementById('quantity');
+    if (parseInt(input.value) > 1) {
+        input.value = parseInt(input.value) - 1;
+    }
+}
+
+async function addToCart() {
+    const quantity = parseInt(document.getElementById('quantity').value) || 1;
+    const storage = document.getElementById('storage-select').value;
+    const colour = document.getElementById('colour-select').value;
+
+    const response = await fetch('/api/cart/add', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            product_id: {{ product.id }},
+            quantity: quantity,
+            storage: storage,
+            colour: colour
+        })
+    });
+
+    const data = await response.json();
+    if (data.success) {
+        const badge = document.getElementById('cart-badge');
+        if (badge) {
+            badge.textContent = data.cart_count;
+            badge.classList.remove('hidden');
+        }
+        document.getElementById('cart-toast').classList.remove('hidden');
+    } else {
+        alert('Failed to add product to cart');
+    }
+}
+</script>
+{% endblock %}
