@@ -31,6 +31,14 @@
                     🍎 {{ site.hero_btn_secondary or 'View iPhone Collection' }}
                 </a>
             </div>
+            {% if site.show_developer_title == 'true' and site.developer_title %}
+            <div class="mt-7">
+                <span class="inline-flex items-center gap-2 px-5 py-2 rounded-full glass border border-indigo-400/50 text-sm sm:text-base font-bold text-white shadow-xl">
+                    <span class="text-indigo-400">👨‍💻</span>
+                    <span class="gradient-text uppercase tracking-wider">{{ site.developer_title }}</span>
+                </span>
+            </div>
+            {% endif %}
         </div>
 
         <!-- Quick Brand Jump Bar -->

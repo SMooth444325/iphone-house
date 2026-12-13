@@ -979,6 +979,7 @@ def admin_delete_brand(brand_id):
 def admin_save_settings():
     toggle_keys = {
         'show_announcement',
+        'show_developer_title',
         'show_featured_section',
         'show_latest_section',
         'show_bestseller_section',

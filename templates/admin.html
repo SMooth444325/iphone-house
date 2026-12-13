@@ -520,7 +520,7 @@
                         <input type="text" name="contact_2_display" value="{{ site.contact_2_display }}" class="w-full px-4 py-2 rounded-xl text-sm">
                     </div>
                 </div>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <div>
                         <label class="text-xs text-gray-300 block mb-1">Footer Description</label>
                         <textarea name="footer_description" rows="2" class="w-full px-4 py-2 rounded-xl text-sm">{{ site.footer_description }}</textarea>
@@ -528,6 +528,13 @@
                     <div>
                         <label class="text-xs text-gray-300 block mb-1">Footer Copyright Text</label>
                         <input type="text" name="footer_copyright" value="{{ site.footer_copyright }}" class="w-full px-4 py-2 rounded-xl text-sm">
+                    </div>
+                    <div>
+                        <label class="text-xs text-gray-300 block mb-1">Developer Title Credit</label>
+                        <input type="text" name="developer_title" value="{{ site.developer_title }}" class="w-full px-4 py-2 rounded-xl text-sm mb-2">
+                        <label class="flex items-center gap-2 text-xs text-gray-200">
+                            <input type="checkbox" name="show_developer_title" {% if site.show_developer_title == 'true' %}checked{% endif %} class="w-4 h-4 accent-indigo-500"> Show Developer Title
+                        </label>
                     </div>
                 </div>
             </div>

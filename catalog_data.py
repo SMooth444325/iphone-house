@@ -42,6 +42,8 @@ DEFAULT_SETTINGS = {
     'contact_2_display': '+91 76657 90002',
     'footer_description': 'Your trusted destination for premium smartphones in Suratgarh. Buy, sell, or upgrade iPhones and all leading mobile brands at the best prices.',
     'footer_copyright': '© 2026 iPHONE HOUSE Suratgarh. All rights reserved.',
+    'developer_title': 'Developer: Smooth',
+    'show_developer_title': 'true',
     'show_announcement': 'true',
     'show_featured_section': 'true',
     'show_latest_section': 'true',
