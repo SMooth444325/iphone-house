@@ -32,11 +32,18 @@
                 </a>
             </div>
             {% if site.show_developer_title == 'true' and site.developer_title %}
-            <div class="mt-7">
+            <div class="mt-7 flex flex-wrap items-center justify-center gap-3">
                 <span class="inline-flex items-center gap-2 px-5 py-2 rounded-full glass border border-indigo-400/50 text-sm sm:text-base font-bold text-white shadow-xl">
                     <span class="text-indigo-400">👨‍💻</span>
                     <span class="gradient-text uppercase tracking-wider">{{ site.developer_title }}</span>
                 </span>
+                {% if site.developer_contact_label %}
+                <a href="https://wa.me/{{ site.developer_contact_phone or '918824414156' }}?text={{ 'Hi Smooth, I want to contact you for site making' | urlencode }}" target="_blank"
+                   class="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-emerald-500/15 border border-emerald-400/50 text-emerald-300 hover:bg-emerald-500/25 hover:text-white text-sm font-bold shadow-xl transition-all">
+                    <span>📞</span>
+                    <span>{{ site.developer_contact_label }}</span>
+                </a>
+                {% endif %}
             </div>
             {% endif %}
         </div>

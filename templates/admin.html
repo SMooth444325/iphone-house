@@ -532,8 +532,12 @@
                     <div>
                         <label class="text-xs text-gray-300 block mb-1">Developer Title Credit</label>
                         <input type="text" name="developer_title" value="{{ site.developer_title }}" class="w-full px-4 py-2 rounded-xl text-sm mb-2">
+                        <label class="text-xs text-gray-300 block mb-1">Site Making Contact Label</label>
+                        <input type="text" name="developer_contact_label" value="{{ site.developer_contact_label }}" class="w-full px-4 py-2 rounded-xl text-sm mb-2">
+                        <label class="text-xs text-gray-300 block mb-1">Site Making WhatsApp/Phone (with 91)</label>
+                        <input type="text" name="developer_contact_phone" value="{{ site.developer_contact_phone }}" class="w-full px-4 py-2 rounded-xl text-sm mb-2">
                         <label class="flex items-center gap-2 text-xs text-gray-200">
-                            <input type="checkbox" name="show_developer_title" {% if site.show_developer_title == 'true' %}checked{% endif %} class="w-4 h-4 accent-indigo-500"> Show Developer Title
+                            <input type="checkbox" name="show_developer_title" {% if site.show_developer_title == 'true' %}checked{% endif %} class="w-4 h-4 accent-indigo-500"> Show Developer Title & Contact
                         </label>
                     </div>
                 </div>

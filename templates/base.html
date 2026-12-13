@@ -224,8 +224,18 @@
                 <!-- Right Actions -->
                 <div class="flex items-center space-x-2 sm:space-x-3">
                     {% if site.show_developer_title == 'true' and site.developer_title %}
-                    <span class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full text-[10px] sm:text-xs font-bold tracking-wide text-white border border-indigo-400/50 shadow-lg" style="background: linear-gradient(135deg, rgba(99,102,241,0.35), rgba(139,92,246,0.35));">
-                        <span class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <div class="hidden lg:inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-bold tracking-wide text-white border border-indigo-400/50 shadow-lg" style="background: linear-gradient(135deg, rgba(99,102,241,0.35), rgba(139,92,246,0.35));">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                        <span>{{ site.developer_title }}</span>
+                        {% if site.developer_contact_label %}
+                        <span class="text-white/40">|</span>
+                        <a href="https://wa.me/{{ site.developer_contact_phone or '918824414156' }}?text={{ 'Hi Smooth, I want to contact you for site making' | urlencode }}" target="_blank" class="text-emerald-300 hover:text-white underline decoration-emerald-400/60 transition-colors">
+                            📞 {{ site.developer_contact_label }}
+                        </a>
+                        {% endif %}
+                    </div>
+                    <span class="lg:hidden inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold text-white border border-indigo-400/50" style="background: linear-gradient(135deg, rgba(99,102,241,0.35), rgba(139,92,246,0.35));">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
                         {{ site.developer_title }}
                     </span>
                     {% endif %}
@@ -254,6 +264,11 @@
                 <a href="/shop" class="block text-white hover:text-indigo-400 py-2 px-3 rounded-xl hover:bg-white/5">Shop All Phones</a>
                 <a href="/shop?brand=Apple+iPhone" class="block text-white hover:text-indigo-400 py-2 px-3 rounded-xl hover:bg-white/5">🍎 Apple iPhone</a>
                 <a href="/admin" class="block text-white hover:text-indigo-400 py-2 px-3 rounded-xl hover:bg-white/5">{% if admin_authenticated %}🔓{% else %}🔒{% endif %} Admin Panel</a>
+                {% if site.show_developer_title == 'true' and site.developer_contact_label %}
+                <a href="https://wa.me/{{ site.developer_contact_phone or '918824414156' }}" target="_blank" class="block text-emerald-300 font-semibold text-xs py-2 px-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30">
+                    📞 {{ site.developer_contact_label }}
+                </a>
+                {% endif %}
                 <div class="pt-2 border-t border-white/10">
                     <p class="text-xs text-gray-400 px-3 mb-2 uppercase tracking-wider">All Brands</p>
                     <div class="grid grid-cols-2 gap-1.5">
@@ -343,12 +358,21 @@
                 </div>
             </div>
 
-            <div class="border-t border-white/10 mt-8 pt-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="border-t border-white/10 mt-8 pt-6 flex flex-col md:flex-row items-center justify-between gap-4">
                 <p class="text-gray-500 text-sm">{{ site.footer_copyright }}</p>
                 {% if site.show_developer_title == 'true' and site.developer_title %}
-                <div class="inline-flex items-center gap-2 px-5 py-2 rounded-full border border-indigo-400/50 shadow-lg" style="background: linear-gradient(135deg, rgba(99,102,241,0.28), rgba(139,92,246,0.28));">
-                    <span class="text-sm">⚡</span>
-                    <span class="text-sm sm:text-base font-extrabold tracking-wide gradient-text uppercase">{{ site.developer_title }}</span>
+                <div class="flex flex-wrap items-center justify-center gap-2.5">
+                    <div class="inline-flex items-center gap-2 px-5 py-2 rounded-full border border-indigo-400/50 shadow-lg" style="background: linear-gradient(135deg, rgba(99,102,241,0.28), rgba(139,92,246,0.28));">
+                        <span class="text-sm">⚡</span>
+                        <span class="text-sm sm:text-base font-extrabold tracking-wide gradient-text uppercase">{{ site.developer_title }}</span>
+                    </div>
+                    {% if site.developer_contact_label %}
+                    <a href="https://wa.me/{{ site.developer_contact_phone or '918824414156' }}?text={{ 'Hi Smooth, I want to contact you for site making' | urlencode }}" target="_blank"
+                       class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-emerald-500/15 border border-emerald-400/50 text-emerald-300 hover:bg-emerald-500/25 hover:text-white text-xs sm:text-sm font-bold transition-all shadow-lg">
+                        <span>📞</span>
+                        <span>{{ site.developer_contact_label }}</span>
+                    </a>
+                    {% endif %}
                 </div>
                 {% endif %}
             </div>
