@@ -8,6 +8,7 @@ from datetime import datetime, timedelta
 import os
 import re
 import time
+import unicodedata
 import uuid
 import requests
 from dotenv import load_dotenv
@@ -30,6 +31,8 @@ app.config['SECRET_KEY'] = os.getenv('SECRET_KEY', 'iphone-house-secret-key-2026
 app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///iphone_house.db'
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 app.config['SESSION_TYPE'] = 'filesystem'
+app.config['SESSION_COOKIE_HTTPONLY'] = True
+app.config['SESSION_COOKIE_SAMESITE'] = 'Lax'
 app.config['MAX_CONTENT_LENGTH'] = 16 * 1024 * 1024  # 16MB upload limit
 
 UPLOAD_FOLDER = os.path.join(app.root_path, 'static', 'uploads')
@@ -670,6 +673,21 @@ def api_search():
 
 
 # ================= ADMIN AUTH ROUTES (PIN LOCK) =================
+def normalize_pin_input(raw_pin):
+    """Normalize mobile/keyboard PIN input: strip spaces/invisible chars and map regional digits to ASCII."""
+    cleaned = re.sub(r'[\s\u200b\u200c\u200d\ufeff\u00a0]+', '', raw_pin or '')
+    out = []
+    for ch in cleaned:
+        if ch.isdigit():
+            try:
+                out.append(str(unicodedata.digit(ch)))
+            except Exception:
+                out.append(ch)
+        else:
+            out.append(ch)
+    return ''.join(out)
+
+
 @app.route('/admin/login', methods=['GET', 'POST'])
 def admin_login():
     if session.get('admin_authenticated'):
@@ -683,7 +701,7 @@ def admin_login():
             flash(f'Too many failed PIN attempts. Try again in {remaining}s.', 'error')
             return render_template('admin_login.html')
 
-        entered_pin = (request.form.get('pin') or '').strip()
+        entered_pin = normalize_pin_input(request.form.get('pin'))
         active_pins = AdminPin.query.filter_by(is_active=True).all()
         matched_pin = None
         for p in active_pins:
@@ -1066,8 +1084,8 @@ def _validate_pin_format(pin_value):
 @admin_required
 def admin_create_pin():
     label = (request.form.get('label') or '').strip() or 'Admin PIN'
-    new_pin = (request.form.get('new_pin') or '').strip()
-    confirm_pin = (request.form.get('confirm_pin') or '').strip()
+    new_pin = normalize_pin_input(request.form.get('new_pin'))
+    confirm_pin = normalize_pin_input(request.form.get('confirm_pin'))
 
     if not _validate_pin_format(new_pin):
         flash('PIN must be 4 to 12 characters with no spaces.', 'error')
@@ -1103,8 +1121,8 @@ def admin_create_pin():
 def admin_change_pin(pin_id):
     pin_row = AdminPin.query.get_or_404(pin_id)
     label = (request.form.get('label') or pin_row.label).strip()
-    new_pin = (request.form.get('new_pin') or '').strip()
-    confirm_pin = (request.form.get('confirm_pin') or '').strip()
+    new_pin = normalize_pin_input(request.form.get('new_pin'))
+    confirm_pin = normalize_pin_input(request.form.get('confirm_pin'))
 
     pin_row.label = label
     if new_pin:
